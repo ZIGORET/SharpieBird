@@ -1337,6 +1337,19 @@ html.noFx .pEq i,html.noFx #comboHud{animation:none!important}
 </div>
 <div class="syncSum" id="syncSum"></div>
 
+<div class="section">☁️ ОБЛАКО · GOOGLE</div>
+<div class="setCard" id="cloudCard">
+<div class="setNote" id="cloudNote" style="margin:8px 0 6px">Войдите через Google: прогресс сохраняется в облаке и подтягивается на любом устройстве автоматически.</div>
+<button class="btn setBtn" id="cloudSignIn">🔑 ВОЙТИ ЧЕРЕЗ GOOGLE</button>
+<div id="cloudOn" style="display:none">
+<div class="syncBtns">
+<button class="btn ghost setBtn" id="cloudSyncNow">🔄 Синхронизировать</button>
+<button class="btn ghost setBtn" id="cloudSignOut">🚪 Выйти</button>
+</div>
+</div>
+<div class="syncMsg" id="cloudMsg" role="status"></div>
+</div>
+
 <div class="section">🔐 ВХОД ПО КОДУ</div>
 <div class="setCard">
 <div class="setNote" style="margin:8px 0 6px">Вставьте код или отсканируйте QR с другого устройства. Прогресс объединится: лучший рекорд, скины и достижения.</div>
@@ -4908,6 +4921,7 @@ function refreshAccountUI(){
       const d=new Date(state.accLoginAt);
       st.textContent='вход: '+d.toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     }else st.textContent='локальный профиль';
+    if(window._cloudLabel)st.textContent=window._cloudLabel;
   }
   const chip=$s('mainAccChip'),chipName=$s('mainAccName');
   if(chip)chip.classList.add('on');
@@ -5117,12 +5131,158 @@ function renderSyncSum(){
   $s('syncSum').innerHTML='<div><b>'+state.best+'</b><span>рекорд</span></div><div><b>'+ach+'/'+ACHIEVEMENTS.length+'</b><span>достижений</span></div><div><b>'+sk+'/'+tot+'</b><span>скинов</span></div>';
 }
 function syncMsg(t,ok){const m=$s('syncMsg');m.textContent=t;m.className='syncMsg '+(ok?'ok':'err')}
+/* ===================== ОБЛАКО: вход через Google + сохранения в Firestore ===================== */
+const Cloud=(function(){
+  const CFG={apiKey:"AIzaSyCSQXicEquan_PoYfUqcrD5Pros3UuVc-k",authDomain:"sharpiebird.firebaseapp.com",projectId:"sharpiebird",storageBucket:"sharpiebird.firebasestorage.app",messagingSenderId:"537949898450",appId:"1:537949898450:web:e2bcdfbea92200d2ff0f0b"};
+  const BASE='https://www.gstatic.com/firebasejs/10.12.2/';
+  let loading=null,auth=null,db=null,user=null,ready=false,busy=false,syncing=false,lastHash='',lastPush=0;
+
+  function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=()=>rej(new Error('net'));document.head.appendChild(s)})}
+  function load(){
+    if(loading)return loading;
+    loading=(async()=>{
+      if(!window.firebase)await loadScript(BASE+'firebase-app-compat.js');
+      await Promise.all([
+        firebase.auth?0:loadScript(BASE+'firebase-auth-compat.js'),
+        firebase.firestore?0:loadScript(BASE+'firebase-firestore-compat.js')
+      ]);
+      if(!firebase.apps.length)firebase.initializeApp(CFG);
+      auth=firebase.auth();db=firebase.firestore();
+      auth.onAuthStateChanged(onUser);
+    })();
+    loading.catch(()=>{loading=null});
+    return loading;
+  }
+
+  function msg(t,ok){const m=$s('cloudMsg');if(!m)return;m.textContent=t||'';m.className='syncMsg'+(t?(ok?' ok':' err'):'')}
+  function errText(e){
+    const c=(e&&e.code)||'';
+    if(c==='auth/unauthorized-domain')return 'Этот адрес сайта не добавлен в разрешённые домены Firebase.';
+    if(c==='auth/operation-not-supported-in-this-environment')return 'Вход работает только на сайте по HTTPS, а не из файла.';
+    if(c==='auth/network-request-failed'||c==='unavailable')return 'Нет соединения с интернетом.';
+    if(c==='permission-denied')return 'Нет доступа к базе. Проверьте правила Firestore.';
+    return 'Ошибка: '+(c||(e&&e.message)||'неизвестно');
+  }
+  function render(){
+    const on=!!user;
+    if($s('cloudSignIn'))$s('cloudSignIn').style.display=on?'none':'';
+    if($s('cloudOn'))$s('cloudOn').style.display=on?'':'none';
+    if($s('cloudNote'))$s('cloudNote').textContent=on
+      ?'Вы вошли как '+(user.email||user.displayName||'Google')+'. Прогресс сохраняется в облаке автоматически.'
+      :'Войдите через Google: прогресс сохраняется в облаке и подтягивается на любом устройстве автоматически.';
+    window._cloudLabel=on?'☁️ '+(user.email||'Google'):'';
+    refreshAccountUI();
+  }
+
+  function snapshot(){
+    const d=collectSave();delete d.customBg;d.useCustomBg=false; // фото-фон слишком тяжёлый для облака
+    const body=JSON.stringify(d);
+    return{body,h:fnv(body)};
+  }
+  async function push(force){
+    if(!user||!ready||busy||!navigator.onLine)return false;
+    const s=snapshot();
+    if(!force&&s.h===lastHash)return true;
+    busy=true;
+    try{
+      await db.collection('saves').doc(user.uid).set({v:1,t:Date.now(),h:s.h,json:s.body});
+      lastHash=s.h;lastPush=Date.now();return true;
+    }catch(e){console.warn('cloud push',e);return false}
+    finally{busy=false}
+  }
+  async function pullMerge(){
+    const snap=await db.collection('saves').doc(user.uid).get();
+    if(!snap.exists)return false;
+    let d;try{d=JSON.parse(snap.data().json)}catch(e){return false}
+    if(!d||typeof d!=='object')return false;
+    mergeSave(d);
+    return true;
+  }
+  // первая синхронизация после входа: сначала подтягиваем облако (объединяем), потом отправляем итог
+  async function initialSync(){
+    if(!user||syncing)return false;
+    syncing=true;
+    try{
+      await pullMerge();
+      ready=true;
+      const ok=await push(true);
+      renderSyncSum();
+      return ok;
+    }catch(e){
+      console.warn('cloud sync',e);ready=false;
+      msg(errText(e),false);
+      return false;
+    }finally{syncing=false}
+  }
+  async function onUser(u){
+    user=u||null;ready=false;lastHash='';
+    if(user)lsSet('sb_cloud','1');
+    render();
+    if(!user)return;
+    msg('Синхронизация…',true);
+    const ok=await initialSync();
+    if(ok){
+      msg('☁️ Прогресс синхронизирован',true);
+      queueToast({icon:'☁️',title:'ОБЛАКО',name:'Прогресс синхронизирован',silent:true,duration:1800});
+    }
+  }
+  async function tick(){
+    if(!user||document.hidden||!navigator.onLine)return;
+    if(!ready){await initialSync();return}
+    if(Date.now()-lastPush>=30000)await push(false);
+  }
+
+  function signIn(){
+    msg('');
+    if(!auth){ // скрипты ещё не загрузились: грузим и просим нажать ещё раз (попап должен открываться сразу по нажатию)
+      msg('Загружаем вход…',true);
+      load().then(()=>msg('Готово. Нажмите «Войти через Google» ещё раз.',true))
+            .catch(()=>msg('Нет соединения. Подключитесь к интернету и попробуйте снова.',false));
+      return;
+    }
+    const prov=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(prov).catch(e=>{
+      const c=(e&&e.code)||'';
+      if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+      if(c==='auth/popup-blocked'){auth.signInWithRedirect(prov).catch(e2=>msg(errText(e2),false));return}
+      msg(errText(e),false);
+    });
+  }
+  async function signOut(){
+    try{await push(true)}catch(e){}
+    try{if(auth)await auth.signOut()}catch(e){}
+    lsSet('sb_cloud','');
+    msg('Вы вышли. Прогресс остался на этом устройстве.',true);
+  }
+
+  if($s('cloudSignIn'))$s('cloudSignIn').onclick=signIn;
+  if($s('cloudSignOut'))$s('cloudSignOut').onclick=signOut;
+  if($s('cloudSyncNow'))$s('cloudSyncNow').onclick=async()=>{
+    if(!user)return;
+    msg('Синхронизация…',true);
+    ready=false;
+    const ok=await initialSync();
+    if(ok)msg('☁️ Готово. Всё сохранено в облаке.',true);
+  };
+
+  setInterval(tick,20000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&user&&ready)push(false)});
+  window.addEventListener('pagehide',()=>{if(user&&ready)push(false)});
+  window.addEventListener('online',()=>{tick()});
+  // если уже входили раньше — тихо поднимаем сессию после старта игры
+  if(lsGet('sb_cloud','')==='1')setTimeout(()=>load().catch(()=>{}),2500);
+
+  return{
+    open(){render();msg('');load().catch(()=>{})}
+  };
+})();
+
 let syncCode='';
 async function openSync(){
   showPanel('syncMenu');$s('syncMenu').scrollTop=0;
   $s('syncMsg').textContent='';$s('syncMsg').className='syncMsg';$s('syncIn').value='';
   if($s('qrMsg')){$s('qrMsg').textContent='';$s('qrMsg').className='syncMsg'}
-  ensureAccount();refreshAccountUI();renderSyncSum();
+  ensureAccount();refreshAccountUI();renderSyncSum();Cloud.open();
   $s('syncShare').style.display=navigator.share?'':'none';
   await refreshAccountExport();
 }
