@@ -1111,6 +1111,336 @@ html.miniMenu #miniBar{display:block}
 html.noFx .panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;box-shadow:0 8px 22px rgba(0,0,0,.55)!important}
 html.noFx h1,html.noFx .pTitleH{animation:none!important;filter:none!important}
 html.noFx .pEq i,html.noFx #comboHud{animation:none!important}
+
+/* ===== UI POLISH v3 — жизнь и глубина в меню/HUD ===== */
+/* мягкая «дышащая» аврора внутри панели главного меню */
+#mainMenu::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60% 45% at 25% 12%,rgba(var(--a1-rgb),.20),transparent 72%),
+    radial-gradient(55% 42% at 82% 6%,rgba(167,139,250,.18),transparent 72%),
+    radial-gradient(70% 55% at 50% 104%,rgba(var(--a2-rgb),.12),transparent 74%);
+  background-size:150% 150%;background-position:0% 0%;
+  opacity:.7;animation:menuAurora 15s ease-in-out infinite alternate;
+}
+#mainMenu>*{position:relative;z-index:1}
+@keyframes menuAurora{0%{background-position:0% 0%;opacity:.5}100%{background-position:100% 65%;opacity:.9}}
+
+/* «Играть» — пульсирующее свечение и бегущий блик */
+.playBtn{animation:playPulse 2.8s ease-in-out infinite}
+@keyframes playPulse{
+  0%,100%{box-shadow:0 5px 0 var(--accent-shadow),0 14px 36px rgba(var(--a2-rgb),.4),inset 0 1px 0 rgba(255,255,255,.4)!important}
+  50%{box-shadow:0 5px 0 var(--accent-shadow),0 20px 50px rgba(var(--a2-rgb),.68),inset 0 1px 0 rgba(255,255,255,.55)!important}
+}
+.playBtn::after{
+  content:"";position:absolute;top:0;left:-70%;width:46%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:skewX(-18deg);animation:playSheen 3.6s ease-in-out infinite;
+}
+@keyframes playSheen{0%,58%{left:-70%}100%{left:135%}}
+
+/* счёт на игре — тонкий контур, чётче читается на светлых фонах */
+#scoreHud{-webkit-text-stroke:1.5px rgba(13,20,40,.55);paint-order:stroke fill}
+
+/* отключаем новые анимации в «лёгком» режиме (слабые устройства) */
+html.noFx #mainMenu::after,html.noFx .playBtn,html.noFx .playBtn::after{animation:none!important}
+
+/* =====================================================================
+   MENU REDESIGN v4 — единый аккуратный вид всех меню
+   Задача: всё вместе выглядит цельно, текст нигде не вылезает и не сползает.
+   ===================================================================== */
+
+/* ---------- 0. Глобальная защита от переполнения ---------- */
+.panel{overflow-wrap:break-word;word-break:break-word;overflow-x:hidden}
+.panel *{min-width:0}
+h1,.pTitleH,.subtitle,.section,.setNote,.setTxt b,.setTxt small,.toggleBtn,
+.btn,.tab,.chip,.dailyBtn b,.dSub,.skin .sName,.skin .sReq,.caseInfo b,
+.saleTitle,.ach-name,.ach-desc,.stat-lbl,.accMeta span,.syncMsg,.prevTag .nm,.rar{
+  overflow-wrap:break-word;word-break:break-word;min-width:0}
+
+/* ---------- 1. Вкладки: Переносятся, не наезжают и не обрезаются ---------- */
+.tabs{flex-wrap:wrap;row-gap:6px;justify-content:center;align-items:stretch}
+.tab{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.15;
+  padding:9px 8px;font-size:12.5px}
+.tab small{display:block;font-size:9.5px;line-height:1.2;margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.75}
+.tab.sel small{opacity:.9}
+.tab .pill{padding:2px 7px!important;font-size:10.5px!important;vertical-align:1px}
+.tab.newDot::after{top:3px;right:5px}
+.setTabs .tab{padding:7px 6px;font-size:14px}
+#shopTabs .tab{font-size:12px;padding:9px 6px}
+
+/* ---------- 2. Заголовки панелей — ровные отступы и переносы ---------- */
+.pTitleH{font-size:clamp(19px,5.4vw,22px)!important;line-height:1.2;
+  margin:0 0 12px;padding:0 36px 0 4px;white-space:normal;text-align:center}
+h1{white-space:normal}
+.subtitle{line-height:1.4}
+
+/* ---------- 3. Кнопки: перенос длинного текста, ровные отступы ---------- */
+.btn{line-height:1.25}
+.btn .pill{white-space:nowrap}
+
+/* ---------- 4. Карточки, строки, поля — единый вид и скругления ---------- */
+.setCard,.stat-card,.ach-item,.caseCard,.saleCard,.dailyBtn,.giftDay{
+  border-radius:18px}
+.setRow{min-width:0}
+.setTxt{flex:1 1 auto;overflow:hidden}
+.setRow .setSelect,.setRow select,.setRow .setVal,.setRow input.sw{flex:0 0 auto}
+.setTxt small{display:block}
+.ach-name{gap:8px;align-items:baseline;flex-wrap:wrap}
+.ach-name small{white-space:nowrap}
+.caseInfo b,.saleTitle{line-height:1.25}
+.odds span{white-space:nowrap}
+.saleItems{align-items:stretch}
+.accNameRow{flex-wrap:nowrap}
+.prevTag .nm,.rar,.prevTag .lockMsg{max-width:100%}
+
+/* ---------- 5. Мелкие правки и подчистка пустых мест ---------- */
+.medal:empty{display:none}
+#mainAccName{max-width:150px}
+.menuChips{row-gap:6px}
+.menuChips .hs-label,.menuChips #mainAccChip.on,.menuChips .coinChip{max-width:100%}
+#miniList .miniItem{min-width:0}
+
+/* ---------- 6. Узкие телефоны — компактнее, ничего не вылезает ---------- */
+@media (max-width:400px){
+  .tabs{gap:5px;row-gap:5px}
+  .tab{padding:8px 6px;font-size:12px}
+  #shopTabs .tab{font-size:11.5px;padding:8px 5px}
+  .pTitleH{padding-right:32px}
+  .menuChips{gap:5px}
+}
+@media (max-width:360px){
+  .tab{font-size:11.5px;padding:7px 5px}
+  .setTabs .tab{font-size:13px}
+}
+
+/* кейсы в магазине: на узком экране кнопка уходит вниз, шансы — в 2 ряда */
+@media (max-width:380px){
+  .caseCard{flex-wrap:wrap;row-gap:10px}
+  .caseBuy{flex:0 0 100%;white-space:normal;padding:11px 12px}
+  .caseArt{flex-basis:56px;height:56px;font-size:30px}
+  .odds{gap:4px}
+}
+
+/* ---------- 7. Горизонтальный режим: вкладки в одну строку ---------- */
+@media (min-aspect-ratio:3/2) and (max-height:540px), (min-aspect-ratio:5/4) and (min-width:700px){
+  .tabs{flex-wrap:nowrap;row-gap:0}
+  .tab{flex:1 1 0;white-space:normal}
+}
+
+/* =====================================================================
+   NEXT-GEN UI v5 — «Aurora Nebula»
+   Полностью новое оформление всех меню: новая палитра, стекло, форма,
+   отступы и типографика. Стилистика качественной «законченной игры».
+   ===================================================================== */
+
+/* ---------- Новая палитра ---------- */
+:root{
+  --bg:#07070f;
+  --panel-bg1:rgba(38,40,74,.85);
+  --panel-bg2:rgba(11,12,26,.97);
+  --panel-border:rgba(156,160,255,.16);
+  --panel-highlight:rgba(255,255,255,.06);
+  --accent1:#818cf8;
+  --accent2:#22d3ee;
+  --a1-rgb:129,140,248;
+  --a2-rgb:34,211,238;
+  --accent-glow:rgba(129,140,248,.5);
+  --accent-shadow:#3730a3;
+  --blue1:#c4b5fd;
+  --blue2:#8b5cf6;
+  --blue-shadow:#5b21b6;
+  --combo:#f0abfc;
+  --text:#f4f4ff;
+  --text-dim:rgba(216,216,248,.74);
+  --text-faint:rgba(178,178,220,.62);
+  --r-lg:28px;--r-md:18px;--r-sm:13px;--r-field:14px;
+  --line:rgba(156,160,255,.16);
+  --field:rgba(6,7,18,.6);
+  --gold:#fbbf24;--gold-soft:#fde68a;--ok:#34d399;--danger:#fb7185;
+  color-scheme:dark;
+}
+
+/* ---------- Атмосферный фон ---------- */
+#wrap{
+  background:
+    radial-gradient(120% 90% at 8% -12%,rgba(99,102,241,.32),transparent 55%),
+    radial-gradient(110% 80% at 94% 2%,rgba(34,211,238,.16),transparent 52%),
+    radial-gradient(130% 110% at 50% 116%,rgba(192,38,211,.16),transparent 60%),
+    linear-gradient(180deg,#0c0d22 0%,#07070f 58%,#050508 100%)!important;
+}
+
+/* ---------- Панели: премиальное стекло ---------- */
+.panel{
+  background:linear-gradient(165deg,rgba(38,40,74,.85),rgba(11,12,26,.97))!important;
+  border:1px solid rgba(160,165,255,.16)!important;
+  border-radius:var(--r-lg)!important;
+  padding:26px 22px!important;
+  box-shadow:0 34px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05) inset,0 1px 0 rgba(255,255,255,.1) inset!important;
+  backdrop-filter:blur(22px) saturate(1.45)!important;
+}
+.panel::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:
+    radial-gradient(120% 60% at 50% -12%,rgba(var(--a1-rgb),.15),transparent 62%),
+    linear-gradient(135deg,rgba(var(--a1-rgb),.06),transparent 44%);
+}
+#mainMenu::after{
+  background:
+    radial-gradient(60% 46% at 22% 8%,rgba(var(--a1-rgb),.28),transparent 70%),
+    radial-gradient(55% 44% at 84% 4%,rgba(217,70,239,.17),transparent 72%),
+    radial-gradient(75% 55% at 50% 106%,rgba(var(--a2-rgb),.16),transparent 74%)!important;
+}
+
+/* ---------- Заголовки ---------- */
+h1,.pTitleH{
+  font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:.4px!important;
+  background:linear-gradient(100deg,#ffffff 0%,#dbeafe 20%,var(--accent1) 46%,#a78bfa 68%,var(--accent2) 88%,#a5f3fc 100%)!important;
+  background-size:200% auto!important;
+  -webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;background-clip:text!important;
+  text-shadow:none!important;
+  filter:drop-shadow(0 3px 18px rgba(var(--a1-rgb),.55))!important;
+  animation:shimmer 6s linear infinite!important;
+}
+.subtitle{color:var(--text-dim)!important}
+.hs-label,.coinChip{border-radius:999px!important;background:rgba(255,255,255,.06)!important;
+  border:1px solid rgba(160,165,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important}
+.coinChip{background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(245,158,11,.06))!important;
+  border-color:rgba(251,191,36,.34)!important;color:#fde68a!important}
+
+/* ---------- Кнопки ---------- */
+.btn{
+  border-radius:16px!important;padding:15px 18px!important;font-size:16px!important;color:#0a0a26!important;
+  background:linear-gradient(135deg,var(--accent1) 0%,var(--accent2) 100%)!important;
+  box-shadow:0 5px 0 var(--accent-shadow),0 12px 30px rgba(var(--a2-rgb),.26),inset 0 1px 0 rgba(255,255,255,.4)!important;
+}
+.btn::before{background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 52%)!important}
+.btn.secondary{color:#1a0b33!important;
+  background:linear-gradient(135deg,#c4b5fd 0%,#8b5cf6 58%,#7c3aed 100%)!important;
+  box-shadow:0 5px 0 #5b21b6,0 12px 30px rgba(139,92,246,.3),inset 0 1px 0 rgba(255,255,255,.34)!important}
+.btn.ghost{color:var(--text)!important;background:rgba(255,255,255,.05)!important;
+  border:1px solid rgba(160,165,255,.2)!important;
+  box-shadow:0 5px 0 rgba(0,0,0,.32),0 10px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05)!important}
+.btn.shopBtn,.shopBtn{color:#231500!important;
+  background:linear-gradient(135deg,#fde68a 0%,#fbbf24 55%,#f59e0b 100%)!important;
+  box-shadow:0 5px 0 #b45309,0 12px 30px rgba(251,191,36,.32),inset 0 1px 0 rgba(255,255,255,.4)!important}
+.playBtn{font-size:20px!important;padding:18px!important;border-radius:18px!important}
+.pill,.btn .pill{border-radius:999px!important;background:rgba(0,0,0,.2)!important;font-weight:800!important}
+.btn.ghost .pill{background:rgba(255,255,255,.12)!important}
+.toggleBtn{padding:11px 0!important;font-size:13px!important;border-radius:14px!important}
+.setBtn{padding:12px 0!important;font-size:14.5px!important}
+.accSaveName{padding:0!important;width:44px!important;min-width:44px!important;height:44px!important;border-radius:14px!important}
+
+/* ---------- Вкладки / чипы ---------- */
+.tabs{background:rgba(6,7,18,.55)!important;border:1px solid rgba(160,165,255,.14)!important;border-radius:16px!important;padding:5px!important;gap:5px!important}
+.tab{border-radius:12px!important;font-family:var(--font-display)!important;font-weight:800!important;color:var(--text-dim)!important}
+.tab.sel{color:#0a0a26!important;background:linear-gradient(135deg,var(--accent1),var(--accent2))!important;
+  box-shadow:0 4px 0 var(--accent-shadow),0 8px 20px rgba(var(--a2-rgb),.26)!important}
+.chip{border-radius:999px!important;border:1px solid rgba(160,165,255,.16)!important;background:rgba(255,255,255,.05)!important;color:var(--text-dim)!important}
+.chip.sel{color:#0a0a26!important;background:linear-gradient(135deg,var(--accent1),var(--accent2))!important;border-color:transparent!important;box-shadow:0 0 20px rgba(var(--a2-rgb),.3)!important}
+
+/* ---------- Карточки ---------- */
+.setCard,.stat-card,.ach-item,.caseCard,.saleCard,.accHero,.customBgCard{
+  border-radius:18px!important;border:1px solid rgba(160,165,255,.13)!important;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.22)!important;
+}
+.ach-item.done{background:linear-gradient(135deg,rgba(var(--a1-rgb),.14),rgba(var(--a2-rgb),.05))!important;border-color:rgba(var(--a1-rgb),.34)!important}
+.accHero{background:linear-gradient(135deg,rgba(var(--a1-rgb),.14),rgba(139,92,246,.08))!important;border-color:rgba(var(--a1-rgb),.26)!important}
+.customBgCard{background:linear-gradient(135deg,rgba(var(--a1-rgb),.14),rgba(139,92,246,.08) 55%,rgba(255,255,255,.03))!important;border-color:rgba(var(--a1-rgb),.32)!important}
+.accAvatar,.customBgArt{background:linear-gradient(145deg,var(--accent1),var(--accent2))!important;border-radius:18px!important;box-shadow:0 10px 26px rgba(var(--a1-rgb),.35)!important}
+.stat-val{background:linear-gradient(90deg,var(--accent1),var(--accent2))!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;background-clip:text!important}
+.skin{border-radius:18px!important;border:1px solid rgba(160,165,255,.14)!important;background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.015))!important}
+.skin.sel{border-color:var(--accent1)!important;background:linear-gradient(165deg,rgba(var(--a1-rgb),.2),rgba(var(--a2-rgb),.07))!important;box-shadow:0 0 0 2px var(--accent1),0 0 26px var(--accent-glow)!important}
+.skin.sel::before{background:var(--accent1)!important;color:#0a0a26!important}
+.prog{background:rgba(255,255,255,.08)!important;border-radius:999px!important}
+.prog-fill{background:linear-gradient(90deg,var(--accent1),var(--accent2))!important;border-radius:999px!important;box-shadow:0 0 12px rgba(var(--a2-rgb),.45)!important}
+
+/* ---------- Поля и переключатели ---------- */
+input[type=text],input[type=search],input[type=number],textarea,select,.syncCode,.promoIn,.accNameIn,.setSelect{
+  background:var(--field)!important;border:1px solid var(--line)!important;border-radius:14px!important;color:var(--text)!important;font-family:var(--font-body)!important}
+input[type=text]:focus,input[type=search]:focus,input[type=number]:focus,textarea:focus,select:focus,.promoIn:focus,.accNameIn:focus,.syncCode:focus{
+  outline:none!important;border-color:var(--accent1)!important;box-shadow:0 0 0 3px rgba(var(--a1-rgb),.22)!important}
+input.sw{width:48px!important;height:28px!important;border-radius:14px!important;background:rgba(255,255,255,.14)!important;border:1px solid rgba(160,165,255,.14)!important}
+input.sw::after{width:22px!important;height:22px!important}
+input.sw:checked{background:linear-gradient(90deg,var(--accent1),var(--accent2))!important;border-color:rgba(255,255,255,.3)!important}
+input.sw:checked::after{transform:translateX(20px)!important}
+input.range::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent1),var(--accent2)) 0/var(--p) 100% no-repeat,rgba(255,255,255,.14)!important}
+input.range::-moz-range-progress{background:linear-gradient(90deg,var(--accent1),var(--accent2))!important}
+
+/* ---------- Ежедневные кнопки / разделы ---------- */
+.dailyBtn{border-radius:16px!important;border:1px solid rgba(160,165,255,.18)!important;background:rgba(255,255,255,.055)!important;
+  box-shadow:0 5px 0 rgba(0,0,0,.32),0 10px 26px rgba(0,0,0,.2)!important}
+.dailyBtn .pill{background:rgba(255,255,255,.1)!important}
+.section{color:var(--text-dim)!important}
+.section::before{background:linear-gradient(180deg,var(--accent1),var(--accent2))!important}
+
+/* ---------- Прочее: закрытие, медаль, тосты, магазин ---------- */
+.closeX{border-radius:14px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(160,165,255,.18)!important}
+.closeX:hover{background:linear-gradient(135deg,var(--danger1),var(--danger2))!important;border-color:transparent!important;color:#fff}
+.medal{border-radius:999px!important}
+.toast{border-radius:16px!important;border:1px solid rgba(var(--a1-rgb),.4)!important;
+  background:linear-gradient(160deg,rgba(26,28,54,.97),rgba(9,10,22,.98))!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.55),0 0 30px rgba(var(--a1-rgb),.18)!important}
+.toast .t-icon{background:linear-gradient(180deg,var(--accent1),var(--accent2))!important;border-radius:13px!important}
+.caseBuy,.saleBuy{border-radius:12px!important;background:linear-gradient(135deg,#fde68a,#f59e0b)!important;color:#1c1400!important;box-shadow:0 4px 0 #b45309!important}
+.saleBadge{border-radius:999px!important}
+.caseArt{border-radius:16px!important}
+.caseWin{border-radius:20px!important}
+#mainAccChip.on{border-radius:999px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(160,165,255,.18)!important}
+#gameOver .big-score{filter:drop-shadow(0 0 22px rgba(var(--a1-rgb),.5))!important}
+
+/* ---------- Низкие экраны: компактные размеры (идёт после базовых) ---------- */
+@media (max-height:540px){
+  .panel{padding:16px 15px!important;border-radius:20px!important}
+  .btn{padding:11px 14px!important;font-size:15px!important;border-radius:14px!important}
+  .playBtn{padding:14px!important;font-size:17px!important;border-radius:15px!important}
+  h1,.pTitleH{font-size:19px!important;margin-bottom:8px}
+  .dailyBtn{border-radius:14px!important}
+  .tab{border-radius:10px!important}
+}
+
+/* ---------- Новогодний ивент ---------- */
+.snowChip{color:#cdefff!important;border-color:rgba(140,220,255,.45)!important;
+  background:linear-gradient(135deg,rgba(120,220,255,.24),rgba(90,180,255,.06))!important;
+  text-shadow:0 0 10px rgba(120,220,255,.6)}
+#eventMenu{max-width:540px}
+.evBanner{display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--font-display);font-weight:800;font-size:14px;color:#dff6ff;
+  margin-bottom:6px;text-shadow:0 0 12px rgba(120,220,255,.45)}
+.evBal{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:4px 0 10px;
+  font-family:var(--font-display);font-weight:800;font-size:24px;color:#d6f2ff;
+  text-shadow:0 0 20px rgba(120,220,255,.55)}
+.evBal small{font-size:12px;opacity:.6;font-weight:700}
+.evRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.advGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:8px 0}
+.advTile{position:relative;aspect-ratio:1/1;border-radius:12px;border:1.5px solid var(--panel-border);
+  background:linear-gradient(180deg,rgba(32,44,72,.92),rgba(16,22,40,.96));
+  color:var(--text);font-family:var(--font-display);font-weight:800;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+.advTile .advIc{font-size:18px;line-height:1}
+.advTile .advD{font-size:10px;opacity:.65;font-weight:700}
+.advTile.locked{opacity:.4;cursor:default}
+.advTile.open{border-color:rgba(120,220,255,.6);
+  box-shadow:0 0 0 1px rgba(120,220,255,.22),0 6px 16px rgba(0,0,0,.4);
+  animation:advGlow 1.7s ease-in-out infinite}
+.advTile.today{border-color:var(--gold);box-shadow:0 0 15px rgba(251,191,36,.5)}
+.advTile.claimed{opacity:.72;border-color:rgba(120,255,180,.4)}
+.advTile.claimed::after{content:'✓';position:absolute;top:2px;right:5px;font-size:12px;color:#8affc0}
+@keyframes advGlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+html.noFx .advTile.open{animation:none!important}
+.evNote{font-size:12px;color:var(--text-dim);line-height:1.45;margin-top:4px}
+.evBossBtn{background:linear-gradient(135deg,#2e9e4f,#166534)!important;
+  border-color:rgba(140,255,170,.4)!important;box-shadow:0 8px 24px rgba(22,101,52,.4)!important}
+.evIcSpin{display:inline-block;animation:evSpin 3.2s linear infinite}
+@keyframes evSpin{to{transform:rotate(360deg)}}
+@media (max-height:540px){
+  .advGrid{gap:5px}
+  .advTile .advIc{font-size:15px}
+  .evBal{font-size:20px;margin-bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -1126,7 +1456,7 @@ html.noFx .pEq i,html.noFx #comboHud{animation:none!important}
 <div class="panel" id="mainMenu">
 <h1>SHARPIEBIRD</h1>
 <div class="subtitle">лети • лови звёзды • открывай птичек • бей рекорды</div>
-<div class="menuChips"><div class="hs-label" id="hsLabel">Рекорд: 0</div><div class="hs-label coinChip" id="coinChip">🪙 0</div><div id="mainAccChip" class="on" role="button" tabindex="0" title="Аккаунт">👤 <span id="mainAccName">Игрок</span></div></div>
+<div class="menuChips"><div class="hs-label" id="hsLabel">Рекорд: 0</div><div class="hs-label coinChip" id="coinChip">🪙 0</div><div class="hs-label snowChip" id="snowChip" style="display:none">❄ 0</div><div id="mainAccChip" class="on" role="button" tabindex="0" title="Аккаунт">👤 <span id="mainAccName">Игрок</span></div></div>
 <div class="menuCols">
 <div class="btnGrid">
 <button class="btn playBtn" id="btnPlay">▶ ИГРАТЬ</button>
@@ -1138,6 +1468,7 @@ html.noFx .pEq i,html.noFx #comboHud{animation:none!important}
 <button class="dailyBtn" id="btnDaily"><span class="dIc">📅</span><span class="dTx"><b>Задания дня</b><span class="dBars" id="dailyBars"></span></span><span class="pill" id="dailyPill">0/3</span></button>
 <button class="dailyBtn" id="btnWheel"><span class="dIc">🎡</span><span class="dTx"><b>Рулетка дня</b><span class="dSub" id="wheelSub">Бесплатный спин раз в день</span></span><span class="pill" id="wheelPill">🎁</span></button>
 <button class="dailyBtn" id="btnGift"><span class="dIc">🎁</span><span class="dTx"><b>Подарок дня</b><span class="dSub" id="giftSub">Серия 0/7</span></span><span class="pill" id="giftPill">●</span></button>
+<button class="dailyBtn" id="btnEvent" style="display:none"><span class="dIc">❄️</span><span class="dTx"><b>Новый год</b><span class="dSub" id="eventSub">Адвент-календарь и кейс</span></span><span class="pill" id="eventPill">🎄</span></button>
 <div class="toggleRow">
 <button class="btn ghost toggleBtn" id="btnStats">📊 Статистика</button>
 <button class="btn ghost toggleBtn" id="btnSettings">⚙️ Настройки</button>
@@ -1319,6 +1650,24 @@ html.noFx .pEq i,html.noFx #comboHud{animation:none!important}
 <button class="btn" id="giftBtn">🎁 ЗАБРАТЬ ПОДАРОК</button>
 <div class="setNote" style="margin-top:4px">Пропустите день — и серия начнётся заново с 1-го дня.</div>
 <button class="btn ghost" id="btnGiftBack" style="margin-top:8px">НАЗАД</button>
+</div>
+
+<div class="panel" id="eventMenu" style="display:none">
+<button class="closeX" id="btnEventX" aria-label="Закрыть">✕</button>
+<h1 class="pTitleH">❄ Новогодний ивент</h1>
+<div class="evBanner"><span>🎄</span> Праздничная программа <span>🎁</span></div>
+<div class="evBal">❄ <span id="evSnowBal">0</span> <small>снежинок</small></div>
+<div class="section">📅 Адвент-календарь</div>
+<div class="advGrid" id="advGrid"></div>
+<div class="evNote" id="advNote">Открывайте по одной клетке каждый день. Пропущенные дни не сгорают — заберите их позже!</div>
+<div class="section" style="margin-top:12px">🎁 Развлечения</div>
+<div class="evRow">
+<button class="btn" id="evCaseBtn">🎁 Кейс · ❄ <span id="evCasePrice">150</span></button>
+<button class="btn secondary" id="evWheelBtn"><span class="evIcSpin">🎡</span> Рулетка · ❄ <span id="evWheelPrice">60</span></button>
+</div>
+<button class="btn evBossBtn" id="evBossBtn" style="margin-top:8px">👹 БИТВА С ГРИНЧЕМ</button>
+<div class="evNote" style="margin-top:8px">Снежинки ❄ падают за каждый раунд: чем больше очков, звёзд и медалей — тем щедрее награда. В битве с Гринчем собирайте подарки и бейте его снежками!</div>
+<button class="btn ghost" id="btnEventBack" style="margin-top:8px">НАЗАД</button>
 </div>
 
 <div class="panel wide" id="syncMenu" style="display:none">
@@ -1663,7 +2012,12 @@ const BIRDS=[
 {name:'Самурай',r:2,shop:true,body:'#B71C1C',wing:'#212121',eye:'#fff',pupil:'#000',beak:'#FFD54F',special:true,glow:true},
 {name:'Кибер-ворон',r:2,shop:true,body:'#101820',wing:'#00E5FF',eye:'#00E5FF',pupil:'#000',beak:'#7C4DFF',special:true,glow:true},
 {name:'Нефритовый дракон',r:3,shop:true,body:'#00A86B',wing:'#FFD700',eye:'#FFF59D',pupil:'#00281a',beak:'#FFD54F',special:true,glow:true},
-{name:'Аврора',r:3,shop:true,body:'#69F0AE',wing:'#B388FF',eye:'#fff',pupil:'#1a0033',beak:'#80D8FF',special:true,glow:true,chroma:true}
+{name:'Аврора',r:3,shop:true,body:'#69F0AE',wing:'#B388FF',eye:'#fff',pupil:'#1a0033',beak:'#80D8FF',special:true,glow:true,chroma:true},
+/* ---- событие «Новый год» (не продаётся, выдаётся за ивент) ---- */
+{name:'Снегурочка',r:2,ev:true,body:'#E3F2FD',wing:'#90CAF9',eye:'#fff',pupil:'#0d47a1',beak:'#B3E5FC',special:true,glow:true},
+{name:'Олень Рудольф',r:2,ev:true,body:'#8D6E63',wing:'#5D4037',eye:'#fff',pupil:'#3E2723',beak:'#FF5252',special:true,glow:true},
+{name:'Ёлочка',r:2,ev:true,body:'#2E7D32',wing:'#1B5E20',eye:'#FFF59D',pupil:'#1B5E20',beak:'#FFD54F',special:true,glow:true},
+{name:'Гринч',r:3,ev:true,body:'#7CB342',wing:'#33691E',eye:'#FFF176',pupil:'#1B5E20',beak:'#FFEB3B',special:true,glow:true}
 ];
 
 const BIRD_STYLES=[
@@ -1747,7 +2101,12 @@ const BIRD_STYLES=[
 {wingShape:'bat',crest:'band',pattern:'stripe',trailKind:'ember'},
 {wingShape:'crystal',crest:'antenna',pattern:'bolts',trailKind:'spark'},
 {wingShape:'phoenix',crest:'horns',pattern:'filigree',trailKind:'phoenix'},
-{wingShape:'angel',crest:'halo',pattern:'facet',trailKind:'rainbow'}
+{wingShape:'angel',crest:'halo',pattern:'facet',trailKind:'rainbow'},
+/* ---- событие «Новый год» ---- */
+{wingShape:'cloud',crest:'halo',pattern:'facet',trailKind:'frost'},
+{wingShape:'leaf',crest:'horns',pattern:'spots',trailKind:'ember'},
+{wingShape:'leaf',crest:'stars',pattern:'dot',trailKind:'frost'},
+{wingShape:'bat',crest:'horns',pattern:'stripe',trailKind:'frost'}
 ];
 
 const BGS=[
@@ -1830,7 +2189,11 @@ const BGS=[
 {name:'Новогодняя ночь',r:2,shop:true,sky:['#0b1d3a','#1b4a6b'],ground:'#f4f8fc',groundDark:'#c3d5e8',cloud:'rgba(200,220,255,.2)',stars:true,fx:'snow',moon:true},
 {name:'Лунный сад',r:2,shop:true,sky:['#0a1b2e','#26415c'],ground:'#143023',groundDark:'#0b1f16',cloud:'rgba(180,210,255,.15)',stars:true,moon:true,fx:'petals'},
 {name:'Ледяной дворец',r:2,shop:true,sky:['#cfe9ff','#8ec5ff'],ground:'#e6f3ff',groundDark:'#b5d4ee',cloud:'rgba(255,255,255,.6)',stars:false,fx:'snow',castle:true},
-{name:'Неоновый закат',r:3,shop:true,sky:['#1a0033','#ff6a00'],ground:'#12001f',groundDark:'#08000f',cloud:'rgba(255,100,0,0)',stars:true,synth:true,noMtn:true}
+{name:'Неоновый закат',r:3,shop:true,sky:['#1a0033','#ff6a00'],ground:'#12001f',groundDark:'#08000f',cloud:'rgba(255,100,0,0)',stars:true,synth:true,noMtn:true},
+/* ---- событие «Новый год» ---- */
+{name:'Зимняя деревня',r:2,ev:true,sky:['#0a1830','#2a4a6e'],ground:'#eef6ff',groundDark:'#c2d6ea',cloud:'rgba(200,220,255,.22)',stars:true,fx:'snow',moon:true,city:true},
+{name:'Полярная ночь',r:3,ev:true,sky:['#020814','#0d2b46'],ground:'#0e2434',groundDark:'#081722',cloud:'rgba(150,255,220,.12)',stars:true,aurora:true,fx:'snow'},
+{name:'Новогодний салют',r:3,ev:true,sky:['#0a0620','#2a1250'],ground:'#eef2ff',groundDark:'#c3cbe8',cloud:'rgba(200,190,255,.16)',stars:true,fx:'confetti',noMtn:true}
 ];
 
 // kind — особый материал труб
@@ -1913,7 +2276,11 @@ const PIPES=[
 {name:'Новогодний лёд',r:2,shop:true,body:'#C8F0FF',cap:'#9FE0FA',edge:'#3F8DB5',hl:'#FFFFFF',kind:'ice'},
 {name:'Нефрит',r:2,shop:true,body:'#4DD9A0',cap:'#2CBF86',edge:'#0B6B49',hl:'#D7FFEF',kind:'crystal'},
 {name:'Киберпанк',r:3,shop:true,body:'#0a0a14',cap:'#14142a',edge:'#00F0FF',hl:'#2a2a55',kind:'neon'},
-{name:'Лунное серебро',r:3,shop:true,body:'#E8EAF6',cap:'#C5CAE9',edge:'#5C6BC0',hl:'#FFFFFF',kind:'gold'}
+{name:'Лунное серебро',r:3,shop:true,body:'#E8EAF6',cap:'#C5CAE9',edge:'#5C6BC0',hl:'#FFFFFF',kind:'gold'},
+/* ---- событие «Новый год» ---- */
+{name:'Карамельная трость',r:1,ev:true,body:'#F5F5F5',cap:'#E53935',edge:'#B71C1C',hl:'#FFFFFF',kind:'candy'},
+{name:'Льдинки',r:2,ev:true,body:'#CDEFFF',cap:'#A6E1FA',edge:'#4A9BC4',hl:'#FFFFFF',kind:'ice'},
+{name:'Гирлянда',r:2,ev:true,body:'#0d2a1e',cap:'#123a2a',edge:'#39FF14',hl:'#1f5a40',kind:'neon'}
 ];
 
 const DEFAULT_UNLOCKED={bird:3,bg:4,pipe:4};
@@ -2322,7 +2689,7 @@ function isAchUnlocked(a){return state.unlocked.indexOf(a.id)!==-1}
 function isSkinUnlocked(type,index){
   if(index<DEFAULT_UNLOCKED[type])return true;
   const it=skinArr(type)[index];
-  if(it&&it.shop)return state.owned.indexOf(type+index)!==-1;
+  if(it&&(it.shop||it.ev))return state.owned.indexOf(type+index)!==-1;
   return ACHIEVEMENTS.some(a=>a.reward&&a.reward.type===type&&a.reward.index===index&&isAchUnlocked(a));
 }
 
@@ -2549,6 +2916,8 @@ function buildCust(){
     b.appendChild(Object.assign(document.createElement('span'),{className:'sName',textContent:item.name}));
     if(locked&&item.shop){
       b.appendChild(Object.assign(document.createElement('span'),{className:'sReq',textContent:'🛒 Магазин · 🪙 '+fmtNum(skinPrice(custTab,i))}));
+    }else if(locked&&item.ev){
+      b.appendChild(Object.assign(document.createElement('span'),{className:'sReq',textContent:'🎄 Новогодний ивент'}));
     }else if(locked){
       const req=skinReq(custTab,i);
       if(req){
@@ -2798,11 +3167,18 @@ function updatePowers(dtMs){
 const COIN_ITEM=3;
 function drawCoinItem(p,now){
   const q=itemPos(p,p.coin),sq=Math.abs(Math.cos(now/260+p.phase));
+  const detail=!GFX.lite&&(GFX.fxScale||1)>.4;
   ctx.save();ctx.translate(q.x,q.y+Math.sin(now/240+p.phase)*2.5);ctx.scale(.25+sq*.75,1);
+  if(detail&&sq>.4){
+    const gl=ctx.createRadialGradient(0,0,1,0,0,16);
+    gl.addColorStop(0,'rgba(255,215,80,.5)');gl.addColorStop(1,'rgba(255,215,80,0)');
+    ctx.fillStyle=gl;ctx.beginPath();ctx.arc(0,0,16,0,7);ctx.fill();
+  }
   ctx.fillStyle='#B8860B';ctx.beginPath();ctx.arc(0,1.5,10,0,7);ctx.fill();
   const g=ctx.createLinearGradient(0,-10,0,10);g.addColorStop(0,'#FFF3B0');g.addColorStop(.5,'#FFD54F');g.addColorStop(1,'#F9A825');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,10,0,7);ctx.fill();
   ctx.strokeStyle='rgba(150,100,0,.6)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(0,0,6.5,0,7);ctx.stroke();
+  if(detail){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=.9;ctx.beginPath();ctx.arc(0,0,8.4,-2.5,-1.05);ctx.stroke()}
   ctx.fillStyle='rgba(150,100,0,.75)';ctx.font='900 9px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('$',0,.5);
   ctx.restore();
 }
@@ -3091,6 +3467,329 @@ function refreshBonusBadges(){
   document.getElementById('giftSub').textContent=claimedToday?('Серия '+giftNextDay()+'/7'):'Заберите награду!';
 }
 
+/* ===================== НОВОГОДНИЙ ИВЕНТ ===================== */
+/* Событие активно по дате (1 дек — 15 янв). Флаг sb_event: 'auto' | '1' | '0'. */
+function eventActive(){
+  const f=lsGet('sb_event','auto');
+  if(f==='1')return true;
+  if(f==='0')return false;
+  const d=new Date(),m=d.getMonth()+1,day=d.getDate();
+  return m===12||(m===1&&day<=15);
+}
+function eventSnowOn(){return eventActive()&&GFX.weather}
+
+/* ---- валюта «снежинки» ---- */
+state.snow=Math.max(0,Math.floor(+lsGet('sb_snow',0)||0));
+function addSnow(n){
+  n=Math.floor(+n);if(!isFinite(n)||n<=0)return;
+  state.snow=Math.max(0,state.snow+n);if(state.snow>1e12)state.snow=1e12;
+  lsSet('sb_snow',state.snow);updateSnowUI();
+}
+function spendSnow(n){
+  n=Math.floor(+n);if(!isFinite(n)||n<=0)return true;
+  if(state.snow<n)return false;
+  state.snow=Math.max(0,state.snow-n);lsSet('sb_snow',state.snow);updateSnowUI();return true;
+}
+function updateSnowUI(){
+  const t=fmtNum(state.snow);
+  const el=document.getElementById('snowChip');if(el)el.textContent='❄ '+t;
+  const b=document.getElementById('evSnowBal');if(b)b.textContent=t;
+  const cp=document.getElementById('evCasePrice');if(cp)cp.textContent=fmtNum(EV_CASE.snow);
+  const wp=document.getElementById('evWheelPrice');if(wp)wp.textContent=fmtNum(EV_WHEEL.snow);
+}
+
+/* ---- индексы ивентовых скинов ---- */
+const EV_BIRDS={};
+['Снегурочка','Олень Рудольф','Ёлочка','Гринч'].forEach(nm=>{const i=BIRDS.findIndex(b=>b.ev&&b.name===nm);if(i>=0)EV_BIRDS[nm]=i});
+function evList(type){const a=[];skinArr(type).forEach((it,i)=>{if(it.ev)a.push(i)});return a}
+let lastEvSkinName='';
+function giveEvSkin(){
+  const pool=['Ёлочка','Олень Рудольф','Снегурочка'].map(n=>EV_BIRDS[n]).filter(i=>typeof i==='number');
+  const pick=pool.find(i=>!isSkinUnlocked('bird',i));
+  if(pick==null){addSnow(500);lastEvSkinName='снежинки';return 'snow'}
+  ownSkin('bird',pick);lastEvSkinName=BIRDS[pick].name;return pick;
+}
+
+/* ---- адвент-календарь ---- */
+const ADVENT_DAYS=24;
+const ADVENT=[
+  {icon:'❄',snow:30},{icon:'🪙',coins:200},{icon:'❄',snow:40},{icon:'❄',snow:50},
+  {icon:'📦',case:'common'},{icon:'❄',snow:60},{icon:'🪙',coins:400},{icon:'❄',snow:70},
+  {icon:'❄',snow:80},{icon:'🎁',case:'rare'},{icon:'❄',snow:100},{icon:'🪙',coins:800},
+  {icon:'❄',snow:120},{icon:'❄',snow:150},{icon:'🎁',case:'rare'},{icon:'❄',snow:180},
+  {icon:'🪙',coins:1200},{icon:'❄',snow:220},{icon:'❄',snow:260},{icon:'💜',case:'epic'},
+  {icon:'❄',snow:300},{icon:'🪙',coins:2000},{icon:'❄',snow:400},{icon:'🎄',skin:true}
+];
+function advKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)}
+function advState(){
+  const a=lsGetJSON('sb_advent',null),ym=advKey();
+  if(!a||a.ym!==ym||!Array.isArray(a.got))return{ym:ym,got:[]};
+  return a;
+}
+function advTodayNum(){
+  const d=new Date(),m=d.getMonth(),day=d.getDate();
+  if(m===11)return day;          // декабрь
+  if(m===0)return ADVENT_DAYS;   // январь — всё открыто
+  return 0;
+}
+function claimAdvent(day){
+  if(!(day>=1&&day<=ADVENT_DAYS))return;
+  const st=advState();
+  if(st.got.indexOf(day)!==-1)return;
+  if(day>advTodayNum()){queueToast({icon:'📅',title:'АДВЕНТ',name:'Этот день ещё не наступил',silent:true,duration:1800});return}
+  const r=ADVENT[day-1];st.got.push(day);lsSetJSON('sb_advent',st);
+  beep(760,.08,'triangle',.08);setTimeout(()=>beep(1080,.12,'triangle',.08),90);vibrate(30);
+  let msg='';
+  if(r.snow){addSnow(r.snow);msg='+'+r.snow+' ❄'}
+  if(r.coins){addCoins(r.coins);msg=(msg?msg+' · ':'')+'+'+fmtNum(r.coins)+' 🪙'}
+  if(r.case){const c=CASES.find(x=>x.id===r.case);msg=(msg?msg+' · ':'')+'кейс';if(c)setTimeout(()=>openCase(c,true),450)}
+  if(r.skin){const res=giveEvSkin();msg=res==='snow'?'+500 ❄ (все скины открыты)':'скин «'+lastEvSkinName+'»'}
+  queueToast({icon:'📅',title:'АДВЕНТ · ДЕНЬ '+day,name:msg||'Подарок получен!',silent:false,duration:2800});
+  updateSnowUI();renderAdvent();refreshMenuBadges();
+}
+function renderAdvent(){
+  const grid=document.getElementById('advGrid');if(!grid)return;
+  const st=advState(),today=advTodayNum();
+  grid.innerHTML='';
+  for(let day=1;day<=ADVENT_DAYS;day++){
+    const claimed=st.got.indexOf(day)!==-1;
+    const canOpen=day<=today&&!claimed;
+    const b=document.createElement('button');
+    b.className='advTile'+(claimed?' claimed':(canOpen?' open':(day===today?' today':' locked')));
+    b.dataset.day=day;b.setAttribute('aria-label','День '+day);
+    b.innerHTML='<span class="advIc">'+(claimed?'🎁':(canOpen?ADVENT[day-1].icon:'🔒'))+'</span><span class="advD">'+day+'</span>';
+    grid.appendChild(b);
+  }
+  const left=ADVENT.filter((_,i)=>i+1<=today&&st.got.indexOf(i+1)===-1).length;
+  const note=document.getElementById('advNote');
+  if(note)note.textContent=left>0?('Доступно подарков: '+left+'. Открывайте!'):(today>=ADVENT_DAYS?'Календарь пройден — с Новым годом!':'Загляните завтра за новой клеткой!');
+}
+
+/* ---- ивентовые кейс и рулетка (переиспользуют caseOv) ---- */
+const EV_CASE={id:'ny_case',name:'Новогодний кейс',icon:'🎁',snow:150,color:'#5eead4',w:[48,36,13,3],coins:[80,240],ev:true};
+const EV_WHEEL={id:'ny_wheel',name:'Рулетка «Метелица»',icon:'🎡',snow:60,color:'#a78bfa',w:[55,33,10,2],coins:[30,120],ev:true};
+function rollEvPrize(c){
+  const tw=c.w.reduce((a,b)=>a+b,0);let x=Math.random()*tw,r=0;
+  for(;r<4;r++){if(x<c.w[r])break;x-=c.w[r]}
+  if(r>3)r=3;
+  if(r>0){
+    const pool=[];
+    ['bird','bg','pipe'].forEach(t=>evList(t).forEach(i=>{if(skinArr(t)[i].r===r)pool.push({type:t,i})}));
+    if(pool.length){const p=pool[Math.floor(Math.random()*pool.length)];return{kind:'skin',type:p.type,i:p.i,r}}
+  }
+  if(Math.random()<.45){const amt=20+Math.round(Math.random()*8)*10;return{kind:'snow',amount:amt,r:0}}
+  const amt=c.coins[0]+Math.round(Math.random()*(c.coins[1]-c.coins[0])/10)*10;
+  return{kind:'coins',amount:amt,r:0};
+}
+
+/* ---- теневой снег в меню ---- */
+state.menuSnow=[];
+function initMenuSnow(){
+  state.menuSnow=[];
+  for(let i=0;i<40;i++)state.menuSnow.push({x:Math.random(),y:Math.random(),s:.5+Math.random()*1.2,v:.3+Math.random()*.7,ph:Math.random()*6.28});
+}
+function updateMenuSnow(delta){
+  for(const f of state.menuSnow){f.y+=f.v*delta*.0025;f.ph+=.04*delta;if(f.y>1.05){f.y=-.05;f.x=Math.random()}}
+}
+function drawMenuSnow(){
+  const a=state.menuSnow;if(!a.length)return;
+  const n=state.settings.particles?a.length:Math.round(a.length/2);
+  ctx.save();ctx.fillStyle='#fff';
+  for(let i=0;i<n;i++){const f=a[i];const x=(f.x+Math.sin(f.ph)*.006)*W,y=f.y*H;
+    ctx.globalAlpha=.32+.5*f.s;ctx.beginPath();ctx.arc(x,y,1+f.s*1.6,0,7);ctx.fill();}
+  ctx.restore();
+}
+
+/* ---- босс-файт «Гринч» ---- */
+(function(){/* state.boss создаётся при старте */})();
+function startBoss(){
+  initAudio();ensureDaily();
+  if(actx&&actx.state==='suspended')actx.resume();
+  resetGame();
+  state.mode='boss';
+  state.pipes=[];
+  state.boss={hp:100,maxHp:100,x:W-66,y:H*.42,t:0,balls:[],gifts:[],giftCd:70,throwCd:70,gotGifts:0,hitFlash:0};
+  showPanel(null);
+  state.lastFlap=0;lastTime=performance.now();
+  document.getElementById('comboHud').style.display='none';
+  document.getElementById('btnPauseToggle').style.display='flex';
+  const hud=document.getElementById('scoreHud');hud.style.display='block';hud.classList.remove('pop');
+  Music.auto('play');
+  queueToast({icon:'👹',title:'БИТВА С ГРИНЧЕМ',name:'Ловите 🎁 подарки и уклоняйтесь от ❄ снежков!',silent:false,duration:3200});
+}
+function spawnBossBall(){
+  const bs=state.boss,b=state.bird;if(!bs)return;
+  const dx=b.x-bs.x,dy=b.y-bs.y,d=Math.max(1,Math.hypot(dx,dy));
+  const sp=2.3+Math.min(bs.gotGifts*.05,.9);
+  bs.balls.push({x:bs.x-18,y:bs.y,vx:dx/d*sp,vy:dy/d*sp-.35,r:8});
+  beep(320,.06,'square',.03);
+}
+function spawnGift(){
+  const bs=state.boss;if(!bs)return;
+  const fromRight=Math.random()<.5,y=60+Math.random()*(GROUND-120);
+  bs.gifts.push({x:fromRight?W+20:-20,y:y,vx:(fromRight?-1:1)*(1.3+Math.random()*.9),vy:(Math.random()-.5)*.6,r:12,sp:0});
+}
+function bossDamage(n){
+  const bs=state.boss;if(!bs)return;
+  bs.hp-=n;bs.hitFlash=260;state.shake=6;
+  if(bs.hp<=0)bossWin();
+}
+function updateBoss(delta,dtMs){
+  const bs=state.boss,b=state.bird;if(!bs)return;
+  state.stats.playTimeMs+=dtMs;
+  if(Music.isPlaying())state.stats.musicTimeMs=(state.stats.musicTimeMs||0)+dtMs;
+  b.vy=Math.min(b.vy+.45*delta,10.5);b.y+=b.vy*delta;
+  b.rot=clamp(b.vy*.055,-.5,1);b.wing+=.5*delta;
+  b.blink-=delta*.02;if(b.blink<0&&Math.random()<.01)b.blink=1;
+  if(GFX.trail&&Math.random()<GFX.trail){const tr=BIRD_STYLES[state.selBird];addTrail(b.x-14,b.y+2,tr.trailKind,BIRDS[state.selBird].body)}
+  if(state.invulnMs>0)state.invulnMs=Math.max(0,state.invulnMs-dtMs);
+  if(b.y+b.r>GROUND){b.y=GROUND-b.r-1;b.vy=-Math.abs(b.vy)*.5}
+  if(b.y-b.r<0){b.y=b.r+1;b.vy=Math.abs(b.vy)*.55}
+  bs.t+=delta;bs.hitFlash=Math.max(0,bs.hitFlash-dtMs);
+  bs.y=H*.42+Math.sin(bs.t*.028)*72;
+  bs.x=W-66+Math.sin(bs.t*.016)*10;
+  bs.throwCd-=delta;
+  if(bs.throwCd<=0){bs.throwCd=clamp(52-bs.gotGifts*1.1,26,52);spawnBossBall()}
+  for(let i=bs.balls.length-1;i>=0;i--){
+    const s=bs.balls[i];s.x+=s.vx*delta;s.y+=s.vy*delta;s.vy+=.05*delta;
+    if(s.x<-24||s.y>GROUND+24||s.y<-24){bs.balls.splice(i,1);continue}
+    const dx=b.x-s.x,dy=b.y-s.y;
+    if(dx*dx+dy*dy<(b.r+s.r)*(b.r+s.r)){
+      bs.balls.splice(i,1);
+      if(state.invulnMs<=0&&state.power.ghost<=0){bossLose();return}
+      addParticles(b.x,b.y,'#cfefff',10);
+    }
+  }
+  bs.giftCd-=delta;
+  if(bs.giftCd<=0){bs.giftCd=90+Math.random()*60;spawnGift()}
+  for(let i=bs.gifts.length-1;i>=0;i--){
+    const g=bs.gifts[i];g.x+=g.vx*delta;g.y+=g.vy*delta;g.sp+=.1*delta;
+    if(g.y<30||g.y>GROUND-20){g.vy*=-1;g.y=clamp(g.y,30,GROUND-20)}
+    if(g.x<-34||g.x>W+34){bs.gifts.splice(i,1);continue}
+    const dx=b.x-g.x,dy=b.y-g.y;
+    if(dx*dx+dy*dy<(b.r+g.r)*(b.r+g.r)){
+      bs.gifts.splice(i,1);bs.gotGifts++;
+      state.score=Math.floor(state.score+5);bumpScore();
+      addFloat(g.x,g.y-14,'-12 HP','#8affc0');
+      addParticles(g.x,g.y,'#8affc0',12);
+      beep(880,.08,'triangle',.07);setTimeout(()=>beep(1180,.1,'triangle',.07),70);
+      bossDamage(12);
+    }
+  }
+  updateFx(delta);
+}
+function bossLose(){
+  if(state.mode!=='boss')return;
+  state.mode='dead';
+  state.invulnMs=0;state.shieldMs=0;state.power={magnet:0,slow:0,ghost:0,tiny:0};
+  vibrate(60);beep(180,.18,'triangle',.035);
+  addParticles(state.bird.x,state.bird.y,BIRDS[state.selBird].body,16);
+  state.shake=8;
+  if(state.settings.shake){const f=document.getElementById('flash');f.classList.add('hit');setTimeout(()=>f.classList.remove('hit'),120)}
+  document.getElementById('btnPauseToggle').style.display='none';
+  document.getElementById('comboHud').style.display='none';
+  state.stats.gamesPlayed++;saveStats();
+  const coinBonus=Math.max(0,Math.floor(state.score));
+  if(coinBonus>0)addCoins(coinBonus);
+  document.getElementById('goCoins').innerHTML='<b>+'+fmtNum(coinBonus)+' 🪙</b><small>Гринч победил — попробуйте снова!</small>';
+  document.getElementById('finalScore').textContent=state.score;
+  const medalEl=document.getElementById('medal');medalEl.textContent='ГРИНЧ ПОБЕДИЛ';medalEl.className='medal';
+  document.getElementById('scoreHud').style.display='none';
+  updateHs();refreshMenuBadges();
+  queueToast({icon:'👹',title:'ПОРАЖЕНИЕ',name:'Гринч увернулся. Потренируйтесь и вернитесь!',silent:false,duration:3000});
+  setTimeout(()=>{if(state.mode!=='dead')return;showPanel('gameOver');beep(300,.14,'triangle',.06)},600);
+}
+function bossWin(){
+  if(state.mode!=='boss')return;
+  const bs=state.boss;
+  const snowBonus=250+(bs?bs.gotGifts:0)*5;
+  addSnow(snowBonus);addCoins(500);
+  let unlocked=false;const gi=EV_BIRDS['Гринч'];
+  if(gi!=null&&!isSkinUnlocked('bird',gi)){ownSkin('bird',gi);unlocked=true}
+  state.mode='dead';
+  state.stats.gamesPlayed++;state.stats.goldGames=(state.stats.goldGames||0)+1;saveStats();
+  document.getElementById('btnPauseToggle').style.display='none';
+  document.getElementById('comboHud').style.display='none';
+  document.getElementById('scoreHud').style.display='none';
+  document.getElementById('goCoins').innerHTML='<b>+'+snowBonus+' ❄</b> · +500 🪙'+(unlocked?'<small>Новый скин: «Гринч»</small>':'');
+  document.getElementById('finalScore').textContent=state.score;
+  const medalEl=document.getElementById('medal');medalEl.textContent='ГРИНЧ ПОБЕЖДЁН';medalEl.className='medal medal-gold';
+  state.shake=8;vibrate([40,40,80]);
+  if(state.settings.shake){const f=document.getElementById('flash');f.classList.add('hit');setTimeout(()=>f.classList.remove('hit'),140)}
+  updateHs();
+  queueToast({icon:'🏆',title:'ПОБЕДА!',name:'Гринч отступил. Награда: ❄ '+snowBonus+(unlocked?' и скин «Гринч»':''),silent:false,duration:3400});
+  setTimeout(()=>{if(state.mode!=='dead')return;showPanel('gameOver');beep(660,.1,'triangle',.07);setTimeout(()=>beep(990,.14,'triangle',.07),100)},520);
+}
+function drawBoss(now){
+  const bs=state.boss;if(!bs)return;
+  for(const s of bs.balls){
+    ctx.fillStyle='#eaf6ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(120,180,230,.85)';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  for(const g of bs.gifts){
+    ctx.save();ctx.translate(g.x,g.y);ctx.rotate(Math.sin(g.sp)*.3);
+    ctx.fillStyle='#e53935';ctx.fillRect(-g.r,-g.r*.8,g.r*2,g.r*1.6);
+    ctx.fillStyle='#ffd54f';ctx.fillRect(-2.5,-g.r*.8,5,g.r*1.6);ctx.fillRect(-g.r,-2.5,g.r*2,5);
+    ctx.restore();
+  }
+  const x=bs.x,y=bs.y,fl=bs.hitFlash>0&&(Math.floor(now/60)%2===0);
+  ctx.save();
+  const au=ctx.createRadialGradient(x,y,6,x,y,64);
+  au.addColorStop(0,'rgba(120,220,120,.32)');au.addColorStop(1,'rgba(120,220,120,0)');
+  ctx.fillStyle=au;ctx.beginPath();ctx.arc(x,y,64,0,7);ctx.fill();
+  ctx.fillStyle=fl?'#ffffff':'#5c9e3a';ctx.beginPath();ctx.ellipse(x,y,34,40,0,0,7);ctx.fill();
+  ctx.fillStyle=fl?'#ffffff':'#a5d16b';ctx.beginPath();ctx.ellipse(x+4,y+6,20,26,0,0,7);ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#3e6b26';
+  ctx.beginPath();ctx.moveTo(x-18,y-30);ctx.quadraticCurveTo(x-32,y-52,x-13,y-58);ctx.quadraticCurveTo(x-16,y-42,x-6,y-32);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x+18,y-30);ctx.quadraticCurveTo(x+32,y-52,x+13,y-58);ctx.quadraticCurveTo(x+16,y-42,x+6,y-32);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x-11,y-8,7,8,0,0,7);ctx.ellipse(x+11,y-8,7,8,0,0,7);ctx.fill();
+  ctx.fillStyle=fl?'#000':'#c0392b';ctx.beginPath();ctx.arc(x-12,y-7,3.4,0,7);ctx.arc(x+10,y-7,3.4,0,7);ctx.fill();
+  ctx.strokeStyle=fl?'#000':'#2f5320';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x-18,y-18);ctx.lineTo(x-5,y-13);ctx.moveTo(x+18,y-18);ctx.lineTo(x+5,y-13);ctx.stroke();
+  ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(x,y+11,10,.2,Math.PI-.2);ctx.stroke();
+  ctx.restore();
+  // полоса HP (ниже счёта, чтобы не перекрывать его)
+  const bw=Math.min(W-80,260),bx=(W-bw)/2,by=74,hh=12;
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(bx-3,by-3,bw+6,hh+6);
+  const hp=clamp(bs.hp/bs.maxHp,0,1);
+  const hg=ctx.createLinearGradient(bx,0,bx+bw,0);hg.addColorStop(0,'#ff6b6b');hg.addColorStop(1,'#ff9f43');
+  ctx.fillStyle=hg;ctx.fillRect(bx,by,bw*hp,hh);
+  ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(bx,by,bw,hh*.4);
+  ctx.fillStyle='#fff';ctx.font='700 12px system-ui';ctx.textAlign='center';
+  ctx.fillText('👹 ГРИНЧ   '+Math.max(0,Math.ceil(bs.hp))+' / '+bs.maxHp,W/2,by+hh+16);
+  ctx.textAlign='left';
+}
+
+/* ---- бейдж и запуск ивента ---- */
+function refreshEventBadges(){
+  if(!eventActive())return;
+  const btn=document.getElementById('btnEvent');if(!btn)return;
+  btn.style.display='';
+  const chip=document.getElementById('snowChip');if(chip)chip.style.display='';
+  const st=advState(),today=advTodayNum();
+  const left=ADVENT.filter((_,i)=>i+1<=today&&st.got.indexOf(i+1)===-1).length;
+  const pill=document.getElementById('eventPill');
+  if(pill)pill.textContent=left>0?String(left):'✓';
+  btn.classList.toggle('newDot',left>0);
+  const sub=document.getElementById('eventSub');
+  if(sub)sub.textContent=left>0?('Подарков: '+left):'Календарь пройден';
+  updateSnowUI();
+}
+function openEvent(){renderAdvent();updateSnowUI();showPanel('eventMenu')}
+function closeEvent(){showPanel('mainMenu');refreshMenuBadges()}
+function initEventUI(){
+  const e=id=>document.getElementById(id);
+  if(e('btnEvent'))e('btnEvent').onclick=openEvent;
+  if(e('btnEventX'))e('btnEventX').onclick=closeEvent;
+  if(e('btnEventBack'))e('btnEventBack').onclick=closeEvent;
+  if(e('evCaseBtn'))e('evCaseBtn').onclick=()=>openCase(EV_CASE,false,true);
+  if(e('evWheelBtn'))e('evWheelBtn').onclick=()=>openCase(EV_WHEEL,false,true);
+  if(e('evBossBtn'))e('evBossBtn').onclick=()=>{if(!eventActive())return;startBoss()};
+  if(e('advGrid'))e('advGrid').addEventListener('click',ev=>{const t=ev.target.closest('.advTile');if(!t)return;const d=+t.dataset.day;if(!(advState().got.indexOf(d)!==-1)&&d<=advTodayNum())claimAdvent(d)});
+  initMenuSnow();
+  updateSnowUI();renderAdvent();refreshEventBadges();
+}
+
 function birdX(){return Math.round(clamp(W*.24,90,190))}
 function createBird(){return{x:birdX(),y:H/2,vy:0,r:15,rot:0,wing:0,blink:0}}
 function pipeSpeedAt(score){
@@ -3205,6 +3904,7 @@ function resetGame(){
   state.bird=createBird();state.pipes=[];state.particles=[];state.score=0;state.groundOff=0;state.shake=0;state.shieldMs=0;state.invulnMs=0;
   state.multiplier=1;state.multiplierMs=0;state.newBestFlag=false;state.runStars=0;state.runPow=0;
   state.power={magnet:0,slow:0,ghost:0,tiny:0};state.floats=[];state.runCoins=0;
+  state.boss=null;
   document.getElementById('comboHud').style.display='none';
   pipeSpacingIdx=0;
   spawnPipe(W+60);fillPipes();
@@ -3239,15 +3939,33 @@ function drawBg(now,idx){
   }
   const bg=BGS[idx==null?state.selBg:idx];
   const g=ctx.createLinearGradient(0,0,0,GROUND);
-  g.addColorStop(0,bg.sky[0]);g.addColorStop(1,bg.sky[1]);
+  g.addColorStop(0,bg.sky[0]);
+  g.addColorStop(.55,shade(bg.sky[0],-.08));
+  g.addColorStop(1,bg.sky[1]);
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 
+  // у горизонта — светлая атмосферная дымка, добавляет глубину сцене
+  if(!GFX.lite){
+    const hz=ctx.createLinearGradient(0,GROUND-170,0,GROUND);
+    hz.addColorStop(0,'rgba(255,255,255,0)');
+    hz.addColorStop(.7,'rgba(255,255,255,.05)');
+    hz.addColorStop(1,'rgba(255,255,255,.13)');
+    ctx.fillStyle=hz;ctx.fillRect(0,GROUND-170,W,170);
+  }
+
   if(bg.stars){
-    ctx.fillStyle='#fff';
     for(const s of state.stars){
       const tw=.4+.6*Math.abs(Math.sin(now/900+s.ph));
       ctx.globalAlpha=tw;
-      ctx.beginPath();ctx.arc(s.x%W,s.y,s.r,0,7);ctx.fill();
+      const sx=s.x%W;
+      // крупным звёздам — мягкий ореол (только при заметном fxScale, чтобы не грузить слабые устройства)
+      if(!GFX.lite&&s.r>1.25&&(GFX.fxScale||1)>.5){
+        const sg=ctx.createRadialGradient(sx,s.y,0,sx,s.y,s.r*3.4);
+        sg.addColorStop(0,'rgba(200,225,255,.7)');sg.addColorStop(1,'rgba(200,225,255,0)');
+        ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sx,s.y,s.r*3.4,0,7);ctx.fill();
+      }
+      ctx.fillStyle='#fff';
+      ctx.beginPath();ctx.arc(sx,s.y,s.r,0,7);ctx.fill();
     }
     ctx.globalAlpha=1;
   }
@@ -3279,13 +3997,34 @@ function drawBg(now,idx){
     if(bg.castle)drawCastle(now);
   }
 
-  ctx.fillStyle=bg.cloud;
-  for(const c of state.clouds){
-    ctx.beginPath();
-    ctx.ellipse(c.x,c.y,34*c.s,14*c.s,0,0,7);
-    ctx.ellipse(c.x-18*c.s,c.y+3,20*c.s,10*c.s,0,0,7);
-    ctx.ellipse(c.x+20*c.s,c.y+2,18*c.s,9*c.s,0,0,7);
-    ctx.fill();
+  // облака: слоёная отрисовка (нижняя тень + тело + верхний блик) даёт объём.
+  // если цвет облака полностью прозрачный — пропускаем весь цикл (экономия на синтвейве и т.п.)
+  const clDetail=!GFX.lite;
+  if(!/,0\)\s*$/.test(bg.cloud)){
+    for(const c of state.clouds){
+      const cs=c.s;
+      if(clDetail){
+        ctx.fillStyle='rgba(60,70,100,.14)';
+        ctx.beginPath();
+        ctx.ellipse(c.x,c.y+4*cs,34*cs,14*cs,0,0,7);
+        ctx.ellipse(c.x-18*cs,c.y+7*cs,20*cs,10*cs,0,0,7);
+        ctx.ellipse(c.x+20*cs,c.y+6*cs,18*cs,9*cs,0,0,7);
+        ctx.fill();
+      }
+      ctx.fillStyle=bg.cloud;
+      ctx.beginPath();
+      ctx.ellipse(c.x,c.y,34*cs,14*cs,0,0,7);
+      ctx.ellipse(c.x-18*cs,c.y+3*cs,20*cs,10*cs,0,0,7);
+      ctx.ellipse(c.x+20*cs,c.y+2*cs,18*cs,9*cs,0,0,7);
+      ctx.fill();
+      if(clDetail){
+        ctx.fillStyle='rgba(255,255,255,.22)';
+        ctx.beginPath();
+        ctx.ellipse(c.x-6*cs,c.y-4*cs,20*cs,6.5*cs,0,0,7);
+        ctx.ellipse(c.x+22*cs,c.y-3*cs,10*cs,4.5*cs,0,0,7);
+        ctx.fill();
+      }
+    }
   }
 
   if(bg.fx&&GFX.weather&&GFX.bgFx)drawWeather(bg.fx,now);
@@ -3434,6 +4173,10 @@ function drawSun(color,now){
   g.addColorStop(0,'rgba(255,250,220,.75)');g.addColorStop(.35,'rgba(255,220,150,.25)');g.addColorStop(1,'rgba(255,200,120,0)');
   ctx.fillStyle=g;ctx.fillRect(x-r*3.2,y-r*3.2,r*6.4,r*6.4);
   ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r+Math.sin(now/900)*1.5,0,7);ctx.fill();
+  // тёплое ядро для объёма
+  const core=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);
+  core.addColorStop(0,'rgba(255,255,255,.7)');core.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=core;ctx.beginPath();ctx.arc(x,y,r+Math.sin(now/900)*1.5,0,7);ctx.fill();
 }
 function drawMoon(now,mc){
   const x=W*.8,y=118,r=26;
@@ -3441,10 +4184,22 @@ function drawMoon(now,mc){
   g.addColorStop(0,'rgba(230,235,255,.35)');g.addColorStop(1,'rgba(200,210,255,0)');
   ctx.fillStyle=g;ctx.fillRect(x-r*3,y-r*3,r*6,r*6);
   ctx.fillStyle=mc||'#f3f0dc';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  // кратеры
   ctx.fillStyle='rgba(160,150,120,.28)';
   ctx.beginPath();ctx.arc(x-8,y-6,6,0,7);ctx.fill();
   ctx.beginPath();ctx.arc(x+9,y+7,4.5,0,7);ctx.fill();
   ctx.beginPath();ctx.arc(x+3,y-12,2.8,0,7);ctx.fill();
+  if(!GFX.lite){
+    // кратерные валики + затенение по фазе — луна становится выпуклой
+    ctx.fillStyle='rgba(255,255,255,.25)';
+    ctx.beginPath();ctx.arc(x-8,y-6,6,Math.PI*1.05,Math.PI*1.75);ctx.fill();
+    ctx.beginPath();ctx.arc(x+9,y+7,4.5,Math.PI*1.05,Math.PI*1.75);ctx.fill();
+    ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();
+    const sg=ctx.createRadialGradient(x-r*.5,y-r*.5,r*.2,x-r*.3,y-r*.2,r*1.6);
+    sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(1,'rgba(40,50,80,.4)');
+    ctx.fillStyle=sg;ctx.fillRect(x-r,y-r,r*2,r*2);
+    ctx.restore();
+  }
 }
 function drawPlanet(now){
   const x=W*.24,y=150,r=30;
@@ -3553,25 +4308,49 @@ function drawGround(bg){
   for(let x=-bumpW+off;x<W+bumpW;x+=bumpW)ctx.moveTo(x,GROUND),ctx.arc(x+r,GROUND,r,Math.PI,0);
   ctx.stroke();
 
+  // травинки по гребню холма — один путь на кадр (без дорогих отдельных заливок)
+  if(!GFX.lite){
+    ctx.strokeStyle=shade(bg.ground,.08);ctx.lineWidth=1;ctx.lineCap='round';
+    ctx.beginPath();
+    for(let bx=-bumpW+off;bx<W+bumpW;bx+=bumpW){
+      const cx=bx+r,ty=GROUND-r+1;
+      for(let k=-1;k<=1;k++){
+        ctx.moveTo(cx+k*2.5,ty);
+        ctx.quadraticCurveTo(cx+k*2.5+k*2,ty-2.5,cx+k*4.2+k*2.5,ty-5);
+      }
+    }
+    ctx.stroke();
+  }
+
   ctx.fillStyle=shade(bg.ground,-.3);ctx.globalAlpha=.3;
   const sOff=state.groundOff*.6;
-  for(let i=0;i<10;i++){
+  for(let i=0;i<14;i++){
     const sx=((i*47-sOff)%(W+40))-20;
     const sy=GROUND+16+((i*31)%(H-GROUND-20));
-    ctx.beginPath();ctx.arc(sx,sy,1.3,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(sx,sy,1+(i%3)*.6,0,7);ctx.fill();
   }
   ctx.globalAlpha=1;
 }
 
 function drawMountainLayer(color,opacity,offset,h){
   ctx.save();ctx.globalAlpha=opacity;ctx.fillStyle=color;
-  ctx.beginPath();ctx.moveTo(0,GROUND);
   const step=60,ox=(-offset)%step;
+  ctx.beginPath();ctx.moveTo(0,GROUND);
   for(let x=ox-step;x<W+step;x+=step){
     const peak=GROUND-h-Math.abs(Math.sin((x+offset)*.013))*h*.6;
     ctx.lineTo(x,peak);ctx.lineTo(x+step/2,GROUND-h*.3);
   }
   ctx.lineTo(W,GROUND);ctx.closePath();ctx.fill();
+  // световой контур вдоль гребня — силуэт гор читается объёмнее
+  if(!GFX.lite){
+    ctx.globalAlpha=opacity*.7;ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;ctx.lineJoin='round';
+    ctx.beginPath();
+    for(let x=ox-step;x<W+step;x+=step){
+      const peak=GROUND-h-Math.abs(Math.sin((x+offset)*.013))*h*.6;
+      ctx.moveTo(x,peak);ctx.lineTo(x+step/2,GROUND-h*.3);
+    }
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -3598,6 +4377,14 @@ function drawPipe(p,idx,now){
     }
     ctx.fillRect(x,y,w,h);
     ctx.globalAlpha=1;
+    // объём: боковой блик и мягкое затемнение к краям (кроме стекла/неона)
+    if(!GFX.lite&&kind!=='glass'&&kind!=='neon'&&kind!=='circuit'){
+      ctx.globalAlpha=.4;ctx.fillStyle=col.hl;ctx.fillRect(x+w*.2,y,Math.max(2,w*.06),h);
+      const vg=ctx.createLinearGradient(x,0,x+w,0);
+      vg.addColorStop(0,'rgba(0,0,0,.3)');vg.addColorStop(.16,'rgba(0,0,0,0)');
+      vg.addColorStop(.84,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.32)');
+      ctx.globalAlpha=1;ctx.fillStyle=vg;ctx.fillRect(x,y,w,h);
+    }
   }
   body(px,0,PIPE_W,p.top);
   body(px,p.bot,PIPE_W,H-p.bot);
@@ -3618,6 +4405,14 @@ function drawPipe(p,idx,now){
     }
     ctx.fillRect(x,y,w,h);
     ctx.globalAlpha=1;
+    // вертикальная градиентная подсветка/затенение — колпачок выглядит объёмным (только не на слабых устройствах)
+    if(!GFX.lite&&kind!=='glass'&&kind!=='neon'&&kind!=='circuit'&&kind!=='rainbow'){
+      ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+      const cv=ctx.createLinearGradient(0,y,0,y+h);
+      cv.addColorStop(0,'rgba(255,255,255,.28)');cv.addColorStop(.5,'rgba(255,255,255,0)');cv.addColorStop(1,'rgba(0,0,0,.24)');
+      ctx.fillStyle=cv;ctx.fillRect(x,y,w,h);
+      ctx.restore();
+    }
     ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x+3,y+2,w-6,2);
     if(kind==='candy'){ctx.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<4;i++)ctx.fillRect(x+6+i*((w-12)/3.4),y+6,5,h-10)}
     if(kind==='choco'){ctx.fillStyle='#4E342E';ctx.beginPath();for(let i=0;i<5;i++){const dx=x+5+i*(w-10)/4;ctx.ellipse(dx,y+h,3.2,4+((i*7)%5),0,0,Math.PI)}ctx.fill()}
@@ -3801,10 +4596,17 @@ function pipeDecor(kind,col,x,y,w,h,anchor,now){
 
 function drawStar(p,now){
   const ip=itemPos(p,p.star),sx=ip.x,sy=ip.y,pulse=1+Math.sin(now/150)*.15;
+  const detail=!GFX.lite&&(GFX.fxScale||1)>.4;
   ctx.save();
+  if(detail||GFX.glow){
+    const gl=ctx.createRadialGradient(sx,sy,1,sx,sy,20*pulse);
+    gl.addColorStop(0,'rgba(255,215,80,.5)');gl.addColorStop(1,'rgba(255,215,80,0)');
+    ctx.fillStyle=gl;ctx.beginPath();ctx.arc(sx,sy,20*pulse,0,7);ctx.fill();
+  }
   ctx.translate(sx,sy);ctx.rotate(now/500);
   ctx.fillStyle='#FFD700';
   starPath(ctx,0,0,9*pulse,4*pulse,5,0);ctx.fill();
+  if(detail){ctx.strokeStyle='rgba(180,120,0,.45)';ctx.lineWidth=.8;starPath(ctx,0,0,9*pulse,4*pulse,5,0);ctx.stroke()}
   ctx.fillStyle='#FFF8DC';
   starPath(ctx,0,0,4.5*pulse,2*pulse,5,0);ctx.fill();
   ctx.restore();
@@ -3812,12 +4614,24 @@ function drawStar(p,now){
 
 function drawGem(p,now){
   const ip=itemPos(p,p.gem),sx=ip.x,sy=ip.y,pulse=1+Math.sin(now/130)*.18;
+  const detail=!GFX.lite&&(GFX.fxScale||1)>.4;
   ctx.save();
+  if(detail||GFX.glow){
+    const gl=ctx.createRadialGradient(sx,sy,1,sx,sy,18*pulse);
+    gl.addColorStop(0,'rgba(0,245,255,.45)');gl.addColorStop(1,'rgba(0,245,255,0)');
+    ctx.fillStyle=gl;ctx.beginPath();ctx.arc(sx,sy,18*pulse,0,7);ctx.fill();
+  }
   ctx.translate(sx,sy);ctx.rotate(Math.sin(now/600)*.3);
   const grad=ctx.createLinearGradient(0,-10*pulse,0,10*pulse);
   grad.addColorStop(0,'#aef9ff');grad.addColorStop(.5,'#00F5FF');grad.addColorStop(1,'#0099b3');
   ctx.fillStyle=grad;
   diamond(ctx,0,0,11*pulse,16*pulse);ctx.fill();
+  if(detail){
+    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=.7;
+    diamond(ctx,0,0,11*pulse,16*pulse);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-8*pulse);ctx.lineTo(0,8*pulse);
+    ctx.moveTo(-5.5*pulse,0);ctx.lineTo(5.5*pulse,0);ctx.stroke();
+  }
   ctx.fillStyle='rgba(255,255,255,.75)';
   diamond(ctx,-1.5,-2,4*pulse,6*pulse);ctx.fill();
   ctx.restore();
@@ -3918,10 +4732,15 @@ function drawWing(g,style,col,wingY,wingFlap){
     }
     default:{
       const grad=g.createLinearGradient(-16,-4,4,10);
-      grad.addColorStop(0,shade(col.wing,.2));grad.addColorStop(1,shade(col.wing,-.2));
+      grad.addColorStop(0,shade(col.wing,.24));grad.addColorStop(1,shade(col.wing,-.22));
       g.fillStyle=grad;
       g.beginPath();g.ellipse(-3,wingY*.4,12,7,0,0,7);g.fill();
       g.strokeStyle='rgba(0,0,0,.15)';g.lineWidth=1;g.stroke();
+      // прожилки перьев и блик — крыло читается как объёмное
+      g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=.8;
+      for(let i=0;i<3;i++){const bx=-1-i*3.4;g.beginPath();g.moveTo(bx,wingY*.4-4.5);g.quadraticCurveTo(bx-2.4,wingY*.4,bx,wingY*.4+5.5);g.stroke();}
+      g.fillStyle='rgba(255,255,255,.35)';
+      g.beginPath();g.ellipse(-4.5,wingY*.4-2.6,6.5,2.8,0,0,7);g.fill();
     }
   }
   g.restore();
@@ -4097,49 +4916,105 @@ function drawBirdFull(g,cfg){
   const wingY=Math.sin(wing)*5;
   const wingFlap=Math.sin(wing*1.4);
 
+  const detail=!GFX.lite && (GFX.fxScale||1)>0.4; // доп. детализация: не грузим слабые устройства
+  const tms=performance.now();
+
   g.save();
   g.translate(cfg.x,cfg.y);
   if(cfg.scale&&cfg.scale!==1)g.scale(cfg.scale,cfg.scale);
   g.rotate(cfg.rot||0);
-  if(ghostSkin){g.globalAlpha*=.82;g.translate(0,Math.sin(performance.now()/260)*1.2)}
+  if(ghostSkin){g.globalAlpha*=.82;g.translate(0,Math.sin(tms/260)*1.2)}
 
+  // мягкая тень под птицей
   g.fillStyle='rgba(0,0,0,.22)';
-  g.beginPath();g.ellipse(2,6,15,9,0,0,7);g.fill();
+  g.beginPath();g.ellipse(2,8,15,8,0,0,7);g.fill();
+  if(detail){
+    const sg=g.createRadialGradient(2,8,2,2,8,17);
+    sg.addColorStop(0,'rgba(0,0,0,.22)');sg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=sg;g.beginPath();g.ellipse(2,8,17,10,0,0,7);g.fill();
+  }
 
   // свечение включаем только на время отрисовки крыльев и тела — тот же ореол вокруг птицы,
   // но без блюра на каждой мелкой детали (узор/хохолок/глаза/клюв); на низком качестве графики
   // (GFX.glow=false) свечение вообще пропускаем — это самая дорогая операция canvas
   const doGlow=col.glow&&GFX.glow;
-  if(doGlow){g.shadowColor=col.body;g.shadowBlur=10}
+  const glowBlur=detail?12:8;
+  if(doGlow){g.shadowColor=col.body;g.shadowBlur=glowBlur}
 
+  // хвост: вместо одиночного полигона — слоистые перья с градиентом
   if(style.wingShape==='flame'||style.wingShape==='phoenix'){
     const grow=style.wingShape==='phoenix'?6:0;
     g.fillStyle='#FF8A00';flameShape(g,-17,2,10,14+grow);g.fill();
     g.fillStyle='#FFD54A';flameShape(g,-17,2,6,9+grow);g.fill();
   }else if(style.wingShape==='crystal'){
     g.fillStyle=shade(col.wing,.1);diamond(g,-20,0,10,14);g.fill();
+    if(detail){g.fillStyle='rgba(255,255,255,.35)';diamond(g,-21,-2,4,7);g.fill()}
   }else{
-    g.fillStyle=shade(col.wing,-.1);
-    g.beginPath();g.moveTo(-15,0);g.lineTo(-24,-5-wingFlap*2);g.lineTo(-21,2);g.lineTo(-24,6+wingFlap*2);g.closePath();g.fill();
+    const tailGrad=g.createLinearGradient(-28,-6,-12,8);
+    tailGrad.addColorStop(0,shade(col.wing,-.3));tailGrad.addColorStop(1,shade(col.wing,.08));
+    g.fillStyle=tailGrad;
+    const wf=(wingFlap||0)*2;
+    g.beginPath();
+    g.moveTo(-13,-2);
+    g.quadraticCurveTo(-22,-7-wf,-27,-6-wf);
+    g.quadraticCurveTo(-23,-2,-25,1-wf*.4);
+    g.quadraticCurveTo(-22,2,-24,6+wf);
+    g.quadraticCurveTo(-19,4,-13,5);
+    g.closePath();g.fill();
+    if(detail){
+      g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=.7;
+      g.beginPath();g.moveTo(-14,-1);g.quadraticCurveTo(-20,-4-wf,-25,-5-wf);
+      g.moveTo(-13,3);g.quadraticCurveTo(-19,1,-23,3+wf*.5);g.stroke();
+    }
   }
 
   drawWing(g,style,col,wingY,wingFlap);
 
+  // тень от крыла на теле (даёт объём)
+  if(detail){
+    g.save();g.globalAlpha*=.3;g.fillStyle=shade(col.body,-.45);
+    g.beginPath();g.ellipse(-6,2,9,7,0,0,7);g.fill();g.restore();
+  }
+
   const bodyGrad=g.createRadialGradient(-5,-6,2,0,0,20);
-  bodyGrad.addColorStop(0,shade(col.body,.35));
-  bodyGrad.addColorStop(.6,col.body);
-  bodyGrad.addColorStop(1,shade(col.body,-.25));
+  bodyGrad.addColorStop(0,shade(col.body,.38));
+  bodyGrad.addColorStop(.58,col.body);
+  bodyGrad.addColorStop(1,shade(col.body,-.28));
   g.fillStyle=bodyGrad;
   g.beginPath();g.ellipse(0,0,17,13,0,0,7);g.fill();
 
   if(doGlow)g.shadowBlur=0;
 
+  // нижнее затенение (ambient occlusion) и тонкий контур для читаемости силуэта
+  g.save();
+  g.beginPath();g.ellipse(0,0,17,13,0,0,7);g.clip();
+  if(detail){
+    const ao=g.createLinearGradient(0,3,0,14);
+    ao.addColorStop(0,'rgba(0,0,0,0)');ao.addColorStop(1,'rgba(0,0,0,.24)');
+    g.fillStyle=ao;g.fillRect(-18,-14,36,28);
+  }
+  g.restore();
+  g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=1.1;
+  g.beginPath();g.ellipse(0,0,17,13,0,0,7);g.stroke();
+
   if(style.pattern!=='none')drawPattern(g,style,col);
 
-  g.fillStyle='rgba(255,255,255,.3)';
-  g.beginPath();g.ellipse(3,4,9,6.5,0,0,7);g.fill();
+  // живот и верхний блик (объём) + тёплый румянец
+  g.fillStyle='rgba(255,255,255,.32)';
+  g.beginPath();g.ellipse(3,5,9,6.2,0,0,7);g.fill();
+  if(detail){
+    g.save();
+    g.beginPath();g.ellipse(0,0,17,13,0,0,7);g.clip();
+    const rim=g.createRadialGradient(-9,-9,1,-9,-9,19);
+    rim.addColorStop(0,'rgba(255,255,255,.55)');rim.addColorStop(.55,'rgba(255,255,255,0)');
+    g.fillStyle=rim;g.fillRect(-18,-14,36,28);
+    g.restore();
+    g.globalAlpha*=.5;g.fillStyle='rgba(255,110,150,.5)';
+    g.beginPath();g.ellipse(5,4,4.2,3,0,0,7);g.fill();
+    g.globalAlpha/=.5;
+  }
   if(col.galaxy){
-    const t=performance.now()/500;g.fillStyle='#fff';
+    const t=tms/500;g.fillStyle='#fff';
     for(let k=0;k<6;k++){const a=k*1.7+t*(k%2?.6:-.4),rr=4+k*1.8;g.globalAlpha=.5+.5*Math.abs(Math.sin(t*2+k));
       g.beginPath();g.arc(Math.cos(a)*rr,Math.sin(a)*rr*.7,.9+(k%3)*.35,0,7);g.fill()}
     g.globalAlpha=1;
@@ -4152,20 +5027,39 @@ function drawBirdFull(g,cfg){
   if(style.crest!=='none')drawCrest(g,style,col);
 
   const blinkY=blink>0?Math.max(.15,1-blink):1;
-  g.fillStyle=col.eye;
+  // глаз: тень-ложе, белок с градиентом, контур, зрачок с кольцом и двойной блик
   g.save();g.translate(8,-4);g.scale(1,blinkY);
-  g.beginPath();g.arc(0,0,6,0,7);g.fill();
+  g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.arc(.6,.9,6.5,0,7);g.fill();
+  const eyeGrad=g.createRadialGradient(-1.6,-1.8,1,-1.6,-1.8,7);
+  eyeGrad.addColorStop(0,'#ffffff');eyeGrad.addColorStop(1,'#e4ebf4');
+  g.fillStyle=eyeGrad;g.beginPath();g.arc(0,0,6,0,7);g.fill();
+  g.strokeStyle='rgba(0,0,0,.26)';g.lineWidth=.9;g.beginPath();g.arc(0,0,6,0,7);g.stroke();
   g.restore();
   if(blinkY>.3){
     g.fillStyle=col.pupil;g.beginPath();g.arc(9.5,-4,3,0,7);g.fill();
-    g.fillStyle='#fff';g.beginPath();g.arc(7.5,-5.5,1.7,0,7);g.fill();
+    if(detail){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=.8;g.beginPath();g.arc(9.5,-4,3,0,7);g.stroke()}
+    g.fillStyle='#fff';g.beginPath();g.arc(7.6,-5.6,1.8,0,7);g.fill();
+    if(detail){g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(10.7,-3,1,0,7);g.fill()}
+  }
+  if(detail){ // мягкая бровь-ресничка для выразительности
+    g.save();g.globalAlpha*=.6;
+    g.strokeStyle=shade(col.body,-.3);g.lineWidth=1;g.lineCap='round';
+    g.beginPath();g.arc(8,-5.2,6.4,-2.6,-1.0);g.stroke();
+    g.restore();
   }
 
-  const beakGrad=g.createLinearGradient(14,-2,26,3);
-  beakGrad.addColorStop(0,shade(col.beak,.1));beakGrad.addColorStop(1,shade(col.beak,-.15));
+  // клюв: верхняя и нижняя части с линией рта и ноздрёй
+  const beakGrad=g.createLinearGradient(14,-3,27,4);
+  beakGrad.addColorStop(0,shade(col.beak,.18));beakGrad.addColorStop(1,shade(col.beak,-.18));
   g.fillStyle=beakGrad;
-  g.beginPath();g.moveTo(14,-2);g.lineTo(27,-4);g.lineTo(27,3);g.closePath();g.fill();
-  g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=.8;g.stroke();
+  g.beginPath();g.moveTo(14,-2.6);g.quadraticCurveTo(22,-5.2,27.2,-3.4);g.quadraticCurveTo(23.4,.6,16,1.1);g.closePath();g.fill();
+  g.fillStyle=shade(col.beak,-.22);
+  g.beginPath();g.moveTo(15.6,1.2);g.quadraticCurveTo(22,1.6,26.6,-2.4);g.quadraticCurveTo(23.6,3,15.4,3.4);g.closePath();g.fill();
+  g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=.7;
+  g.beginPath();g.moveTo(15.2,1.2);g.quadraticCurveTo(22,1.2,26.6,-2.5);g.stroke();
+  g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=.8;
+  g.beginPath();g.moveTo(14,-2.6);g.quadraticCurveTo(22,-5.2,27.2,-3.4);g.quadraticCurveTo(23.6,3,15.4,3.4);g.closePath();g.stroke();
+  if(detail){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(19.4,-1.6,.7,0,7);g.fill()}
 
   g.shadowBlur=0;
   g.restore();
@@ -4230,6 +5124,7 @@ function updateMenu(delta){
 function update(delta,dtMs){
   if(state.mode==='menu'){updateMenu(delta);return}
   if(state.mode==='dead'){updateFx(delta);return}
+  if(state.mode==='boss'){updateBoss(delta,dtMs);return}
   if(state.mode!=='play')return;
   state.stats.playTimeMs+=dtMs;
   if(Music.isPlaying())state.stats.musicTimeMs=(state.stats.musicTimeMs||0)+dtMs;
@@ -4388,12 +5283,14 @@ function die(){
   const medalBonus={'БРОНЗА':4,'СЕРЕБРО':8,'ЗОЛОТО':16,'ПЛАТИНА':30}[medal]||0;
   const earned=Math.max(0,Math.floor(state.score)+Math.floor(state.runCoins)+medalBonus+(newBest&&state.score>=5?12:0));
   if(earned>0)addCoins(earned);
+  let snowEarn=0;
+  if(eventActive()&&earned>0){snowEarn=Math.max(2,Math.round(earned/6));addSnow(snowEarn)}
   const parts=[];
   if(state.score)parts.push('очки '+state.score);
   if(state.runCoins)parts.push('монеты '+state.runCoins);
   if(medalBonus)parts.push('медаль '+medalBonus);
   if(newBest&&state.score>=5)parts.push('рекорд 20');
-  document.getElementById('goCoins').innerHTML='<b>+'+earned+' 🪙</b>'+(parts.length>1?'<small>'+parts.join(' · ')+'</small>':'');
+  document.getElementById('goCoins').innerHTML='<b>+'+earned+' 🪙</b>'+(snowEarn>0?' <b>+'+snowEarn+' ❄</b>':'')+(parts.length>1?'<small>'+parts.join(' · ')+'</small>':'');
 
   saveStats();
   const fresh=checkAchievements();
@@ -4415,7 +5312,7 @@ function die(){
 }
 
 function flap(){
-  if(state.mode!=='play')return;
+  if(state.mode!=='play'&&state.mode!=='boss')return;
   const now=performance.now();
   if(now-state.lastFlap<90)return;
   state.lastFlap=now;
@@ -4530,6 +5427,7 @@ function loop(now){
     for(const p of state.pipes){drawPipe(p,null,now);if(p.star&&!p.star.collected)drawStar(p,now);if(p.gem&&!p.gem.collected)drawGem(p,now);if(p.pow&&!p.pow.collected)drawPowItem(p,now);if(p.coin&&!p.coin.collected)drawCoinItem(p,now)}
     drawFloats();
     if(state.settings.particles||state.particles.length)drawParticles();
+    if(state.boss&&(state.mode==='boss'||state.mode==='paused'))drawBoss(now);
     const b=state.bird;
     if(state.shieldMs>0){
       ctx.save();ctx.globalAlpha=.5+.3*Math.sin(now/80);
@@ -4546,6 +5444,7 @@ function loop(now){
     drawBirdFull(ctx,{x:b.x,y:b.y,rot:b.rot,wing:b.wing,blink:b.blink,id:state.selBird,scale:b.r/15});
     ctx.restore();
   }else{
+    if(eventActive()&&GFX.weather){updateMenuSnow(delta);drawMenuSnow()}
     const y=H/2-35+Math.sin(now/280)*12;
     drawBirdFull(ctx,{x:W/2,y,rot:0,wing:now/100,blink:0,id:state.selBird});
   }
@@ -4690,13 +5589,14 @@ const Music=(function(){
 })();
 
 function showPanel(id){
-  ['mainMenu','custMenu','achMenu','statsMenu','gameOver','pauseMenu','settingsMenu','dailyMenu','wheelMenu','giftMenu','syncMenu','shopMenu','pxMenu'].forEach(p=>{
+  ['mainMenu','custMenu','achMenu','statsMenu','gameOver','pauseMenu','settingsMenu','dailyMenu','wheelMenu','giftMenu','eventMenu','syncMenu','shopMenu','pxMenu'].forEach(p=>{
     const el=document.getElementById(p);if(el)el.style.display=(id&&p===id)?'block':'none';
   });
 }
 
 function pauseGame(){
-  if(state.mode!=='play')return;
+  if(state.mode!=='play'&&state.mode!=='boss')return;
+  state._resumeMode=state.mode;
   state.mode='paused';
   document.getElementById('scoreHud').style.display='none';
   document.getElementById('comboHud').style.display='none';
@@ -4706,7 +5606,7 @@ function pauseGame(){
 }
 function resumeGame(){
   if(state.mode!=='paused')return;
-  state.mode='play';
+  state.mode=state._resumeMode||'play';
   document.getElementById('pauseMenu').style.display='none';
   document.getElementById('scoreHud').style.display='block';
   if(state.multiplierMs>0)document.getElementById('comboHud').style.display='block';
@@ -5709,7 +6609,7 @@ $s('shopGrid').addEventListener('click',e=>{
 $s('shopCases').addEventListener('click',e=>{const b=e.target.closest('.caseBuy');if(!b||b.disabled)return;openCase(CASES.find(c=>c.id===b.dataset.case))});
 
 /* ---- рулетка кейсов ---- */
-let caseCur=null,casePrize=null,caseAnim=null,caseDone=true;
+let caseCur=null,casePrize=null,caseAnim=null,caseDone=true,caseIsEvent=false;
 function rollPrize(c){
   const tw=c.w.reduce((a,b)=>a+b,0);let x=Math.random()*tw,r=0;
   for(;r<4;r++){if(x<c.w[r])break;x-=c.w[r]}
@@ -5724,21 +6624,26 @@ function rollPrize(c){
 function prizeEl(pz){
   const d=document.createElement('div');d.className='cItem';d.style.setProperty('--rc',RARITY[pz.r].c);
   if(pz.kind==='skin'){d.appendChild(thumbCanvas(pz.type,pz.i));d.appendChild(Object.assign(document.createElement('span'),{textContent:skinArr(pz.type)[pz.i].name}))}
+  else if(pz.kind==='snow'){d.appendChild(Object.assign(document.createElement('div'),{className:'cc',textContent:'❄'}));d.appendChild(Object.assign(document.createElement('span'),{textContent:fmtNum(pz.amount)+' ❄'}))}
   else{d.appendChild(Object.assign(document.createElement('div'),{className:'cc',textContent:'🪙'}));d.appendChild(Object.assign(document.createElement('span'),{textContent:fmtNum(pz.amount)+' монет'}))}
   return d;
 }
 const CASE_N=46,CASE_WIN=40;
-function openCase(c,free){
+function openCase(c,free,isEvent){
   if(!caseDone)return;
   if(!c)return;
-  if(!free&&!spendCoins(c.price)){shopToast('🪙','Не хватает монет');return}
+  caseIsEvent=!!isEvent;
+  if(!free){
+    if(isEvent){if(!spendSnow(c.snow)){shopToast('❄','Не хватает снежинок');return}}
+    else if(!spendCoins(c.price)){shopToast('🪙','Не хватает монет');return}
+  }
   initAudio();
-  caseCur=c;casePrize=rollPrize(c);caseDone=false;
+  caseCur=c;casePrize=isEvent?rollEvPrize(c):rollPrize(c);caseDone=false;
   state.stats.casesOpened=(state.stats.casesOpened||0)+1;saveStats();
   $s('caseTitle').textContent=c.icon+' '+c.name;
   $s('caseRes').style.display='none';$s('caseHint').style.display='';
   const strip=$s('caseStrip');strip.innerHTML='';strip.style.transition='none';strip.style.transform='translateX(0)';
-  for(let k=0;k<CASE_N;k++)strip.appendChild(prizeEl(k===CASE_WIN?casePrize:rollPrize(c)));
+  for(let k=0;k<CASE_N;k++)strip.appendChild(prizeEl(k===CASE_WIN?casePrize:(isEvent?rollEvPrize(c):rollPrize(c))));
   $s('caseOv').style.display='flex';
   if(state.mode==='play')pauseGame();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -5774,18 +6679,25 @@ function finishCase(){
     win.appendChild(thumbCanvas(pz.type,pz.i));
     win.appendChild(Object.assign(document.createElement('b'),{textContent:it.name}));
     win.appendChild(Object.assign(document.createElement('small'),{textContent:RARITY[pz.r].n+' · '+TYPE_LABEL[pz.type]}));
-    if(had){const back=Math.max(10,Math.round(skinPrice(pz.type,pz.i)*.2));addCoins(back);
-      win.appendChild(Object.assign(document.createElement('span'),{className:'tagDup',textContent:'Уже есть — возвращаем 🪙 '+back}))}
+    if(had){
+      if(caseIsEvent){addSnow(80);win.appendChild(Object.assign(document.createElement('span'),{className:'tagDup',textContent:'Уже есть — возвращаем ❄ 80'}))}
+      else{const back=Math.max(10,Math.round(skinPrice(pz.type,pz.i)*.2));addCoins(back);
+        win.appendChild(Object.assign(document.createElement('span'),{className:'tagDup',textContent:'Уже есть — возвращаем 🪙 '+back}))}
+    }
     else{ownSkin(pz.type,pz.i);equip=true;win.appendChild(Object.assign(document.createElement('span'),{className:'tagNew',textContent:'НОВЫЙ СКИН'}))}
     if(pz.r>=2){addParticles(W/2,H/2,RARITY[pz.r].c,4)}
+  }else if(pz.kind==='snow'){
+    addSnow(pz.amount);
+    win.appendChild(Object.assign(document.createElement('div'),{className:'cc',textContent:'❄'}));
+    win.appendChild(Object.assign(document.createElement('b'),{textContent:'+'+fmtNum(pz.amount)+' снежинок'}));
   }else{
     addCoins(pz.amount);
     win.appendChild(Object.assign(document.createElement('div'),{className:'cc',textContent:'🪙'}));
     win.appendChild(Object.assign(document.createElement('b'),{textContent:'+'+fmtNum(pz.amount)+' монет'}));
   }
   $s('caseEquip').style.display=equip?'':'none';
-  $s('caseAgain').textContent='ЕЩЁ · 🪙 '+fmtNum(caseCur.price);
-  $s('caseAgain').disabled=state.coins<caseCur.price;
+  if(caseIsEvent){$s('caseAgain').textContent='ЕЩЁ · ❄ '+fmtNum(caseCur.snow);$s('caseAgain').disabled=state.snow<caseCur.snow}
+  else{$s('caseAgain').textContent='ЕЩЁ · 🪙 '+fmtNum(caseCur.price);$s('caseAgain').disabled=state.coins<caseCur.price}
   $s('caseHint').style.display='none';$s('caseRes').style.display='block';
   const r=pz.r;beep(660,.1,'triangle',.08);setTimeout(()=>beep(r>=2?1180:880,.14,'triangle',.08),110);if(r>=3)setTimeout(()=>beep(1570,.2,'triangle',.08),240);
   vibrate(r>=3?[40,40,80]:30);
@@ -5794,7 +6706,11 @@ function finishCase(){
 function closeCase(){if(!caseDone)return;$s('caseOv').style.display='none';renderShop();updateCoinUI()}
 $s('caseRoll').addEventListener('click',()=>{if(!caseDone)finishCase()});
 $s('caseClose').onclick=closeCase;
-$s('caseAgain').onclick=()=>{if(caseCur&&state.coins>=caseCur.price)openCase(caseCur)};
+$s('caseAgain').onclick=()=>{
+  if(!caseCur)return;
+  if(caseIsEvent){if(state.snow>=caseCur.snow)openCase(caseCur,false,true)}
+  else if(state.coins>=caseCur.price)openCase(caseCur);
+};
 $s('caseEquip').onclick=()=>{const pz=casePrize;if(pz&&pz.kind==='skin'){setSel(pz.type,pz.i);shopToast('✨','Надето: «'+skinArr(pz.type)[pz.i].name+'»')}closeCase()};
 
 /* ---- промокоды ---- */
@@ -5878,7 +6794,7 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(e.code==='Space'||e.code==='ArrowUp'){
-    if(state.mode==='play'){e.preventDefault();if(!e.repeat)flap();return}
+    if(state.mode==='play'||state.mode==='boss'){e.preventDefault();if(!e.repeat)flap();return}
     if(tag==='INPUT')return;
     if(!onControl&&e.code==='Space'&&(state.mode==='menu'&&document.getElementById('mainMenu').style.display!=='none'||state.mode==='dead'&&document.getElementById('gameOver').style.display==='block')){
       e.preventDefault();startGame();
@@ -5894,8 +6810,8 @@ window.addEventListener('keydown',e=>{
     if(vis('syncMenu')){closeSync();return}
     if(vis('settingsMenu')){closeSettings();return}
     if(vis('custMenu')){closeCust();return}
-    if(vis('achMenu')||vis('statsMenu')||vis('dailyMenu')||vis('wheelMenu')||vis('giftMenu')){saveStats();showPanel('mainMenu');refreshMenuBadges();return}
-    if(state.mode==='play')pauseGame();
+    if(vis('achMenu')||vis('statsMenu')||vis('dailyMenu')||vis('wheelMenu')||vis('giftMenu')||vis('eventMenu')){saveStats();showPanel('mainMenu');refreshMenuBadges();return}
+    if(state.mode==='play'||state.mode==='boss')pauseGame();
     else if(state.mode==='paused')resumeGame();
     return;
   }
@@ -5921,6 +6837,7 @@ ensureDaily();
 initSeen();
 const bootFresh=checkAchievements(); // вдруг старый прогресс уже открыл новые награды
 updateHs();applyAmbientTheme();refreshMenuBadges();applySettings();
+initEventUI();
 createClouds();createStars();resize();resetGame();
 Music.init();
 // автозапуск ambient после первого жеста (требование браузеров)
